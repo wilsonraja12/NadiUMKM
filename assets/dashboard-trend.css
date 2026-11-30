@@ -1,0 +1,123 @@
+.nadi-trend {
+  margin-bottom: 24px;
+}
+
+.nadi-trend-summary {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 20px 24px;
+  margin: 8px 0 24px;
+  background: #f0f5e9;
+  border: 1px solid #dce6d3;
+  border-radius: 18px;
+}
+
+.nadi-trend-summary > strong {
+  flex-shrink: 0;
+  color: #143c32;
+  font-size: 36px;
+  line-height: 1.2;
+}
+
+.nadi-trend-summary > strong > span {
+  color: #657970;
+  font-size: 17px;
+  font-weight: 400;
+}
+
+.nadi-trend-summary p {
+  margin: 0;
+  color: #435e52;
+  line-height: 1.6;
+}
+
+.nadi-trend-scroll {
+  overflow-x: auto;
+}
+
+.nadi-trend-chart {
+  display: block;
+  width: 100%;
+  min-width: 560px;
+  height: auto;
+  font-family: inherit;
+}
+
+.nadi-trend-chart a {
+  cursor: pointer;
+}
+
+.nadi-trend-chart a:hover circle:last-of-type,
+.nadi-trend-chart a:focus circle:last-of-type {
+  fill: #b36c27;
+  stroke: #143c32;
+  stroke-width: 3;
+}
+
+.nadi-trend-caption {
+  margin: 10px 0 20px;
+  color: #657970;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.nadi-trend-details {
+  border-top: 1px solid #dce5dc;
+  padding-top: 18px;
+}
+
+.nadi-trend-details summary {
+  width: fit-content;
+  color: #196b50;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nadi-trend-details summary:focus-visible {
+  outline: 2px solid #b36c27;
+  outline-offset: 5px;
+  border-radius: 4px;
+}
+
+.nadi-trend-table {
+  width: 100%;
+  min-width: 520px;
+  margin-top: 18px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+
+.nadi-trend-table caption {
+  padding-bottom: 12px;
+  text-align: left;
+  color: #657970;
+  font-size: 13px;
+}
+
+.nadi-trend-table th,
+.nadi-trend-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid #e5ebe1;
+}
+
+.nadi-trend-table th {
+  background: #f5f7f1;
+  color: #435e52;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .nadi-trend-summary {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 18px;
+  }
+
+  .nadi-trend .panel-heading {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}

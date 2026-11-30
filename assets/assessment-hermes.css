@@ -1,0 +1,6 @@
+.hermes-question-status { margin-block: 2rem; }
+.hermes-selected-answer { display: block; margin-top: .35rem; font-weight: normal; overflow-wrap: anywhere; }
+.hermes-feedback dl { margin-bottom: 0; }
+.hermes-feedback dt { margin-top: .85rem; }
+.hermes-feedback dd { margin: .2rem 0 0; overflow-wrap: anywhere; }
+

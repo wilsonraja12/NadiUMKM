@@ -1,0 +1,688 @@
+/* Gaya khusus beranda. */
+.nl-page {
+  background: #f7f8f3;
+  color: #173c32;
+}
+
+.nl-container {
+  width: min(1180px, calc(100% - 64px));
+  margin-inline: auto;
+}
+
+.nl-header {
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid #e4e9df;
+}
+
+.nl-nav {
+  min-height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.nl-links,
+.nl-nav-actions,
+.nl-actions {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+.nl-links,
+.nl-login {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.nl-links a:hover,
+.nl-login:hover,
+.nl-text-link:hover {
+  color: #2c8564;
+}
+
+.nl-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  min-height: 54px;
+  padding: 15px 24px;
+  border: 1px solid #143c32;
+  border-radius: 12px;
+  background: #143c32;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.nl-button:hover {
+  background: #246348;
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.nl-button-small {
+  min-height: 44px;
+  padding: 10px 18px;
+}
+
+.nl-button-light {
+  background: #dcedbd;
+  color: #143c32;
+  border-color: #dcedbd;
+}
+
+.nl-button-light:hover {
+  background: #edf5da;
+  color: #143c32;
+}
+
+.nl-hero {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  align-items: center;
+  gap: 65px;
+  padding-block: 85px 90px;
+}
+
+.nl-eyebrow {
+  margin: 0 0 20px;
+  color: #297b5e;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.7px;
+  line-height: 1.7;
+}
+
+.nl-hero h1 {
+  font-size: clamp(38px, 4.5vw, 62px);
+  line-height: 1.12;
+  letter-spacing: -2.5px;
+  margin-bottom: 26px;
+}
+
+.nl-hero h1 span {
+  color: #2a8060;
+}
+
+.nl-intro {
+  max-width: 540px;
+  color: #607368;
+  font-size: 17px;
+  line-height: 1.85;
+  margin-bottom: 30px;
+}
+
+.nl-actions {
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.nl-text-link {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.nl-small-note {
+  margin-top: 23px;
+  margin-bottom: 0;
+  color: #6b7d70;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.nl-preview {
+  position: relative;
+  padding: 32px;
+  border: 1px solid #dce5d8;
+  border-radius: 25px;
+  background: #fff;
+  box-shadow: 15px 20px 0 #e8eddf;
+}
+
+.nl-preview-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.nl-preview-top .nl-eyebrow {
+  margin: 0;
+}
+
+.nl-demo-tag {
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: #eef2e7;
+  color: #52664f;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.nl-preview h2 {
+  font-size: 29px;
+  letter-spacing: -1px;
+  margin-bottom: 9px;
+}
+
+.nl-muted {
+  color: #6b7b70;
+  font-size: 13px;
+}
+
+.nl-score-row {
+  display: flex;
+  align-items: center;
+  gap: 23px;
+  margin-block: 24px;
+}
+
+.nl-score {
+  font-family: Manrope, sans-serif;
+  font-size: 57px;
+  font-weight: 800;
+  letter-spacing: -3px;
+  line-height: 1;
+}
+
+.nl-score > span {
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: #728275;
+}
+
+.nl-status {
+  display: inline-block;
+  background: #f8edcd;
+  color: #815b14;
+  padding: 5px 13px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.nl-score-caption {
+  font-size: 11px;
+  color: #6b7b70;
+  margin: 7px 0 0;
+}
+
+.nl-chart {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 15px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #e4eadd;
+}
+
+.nl-chart-column {
+  text-align: center;
+}
+
+.nl-chart-value {
+  color: #41624d;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.nl-chart-track {
+  height: 100px;
+  display: flex;
+  align-items: flex-end;
+  margin-top: 7px;
+}
+
+.nl-chart-bar {
+  width: 100%;
+  display: block;
+  background: #70a17f;
+  border-radius: 7px 7px 2px 2px;
+}
+
+.nl-chart-low {
+  background: #c5d7a7;
+}
+
+.nl-chart-label {
+  display: block;
+  margin-top: 8px;
+  color: #637668;
+  font-size: 10px;
+}
+
+.nl-preview-tip {
+  display: flex;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.nl-tip-icon {
+  color: #b86d30;
+  font-size: 29px;
+  line-height: 1;
+}
+
+.nl-preview-tip strong {
+  font-size: 14px;
+}
+
+.nl-preview-tip p {
+  font-size: 12px;
+  color: #65776a;
+  margin: 6px 0 0;
+  line-height: 1.75;
+}
+
+.nl-preview-disclaimer {
+  color: #718073;
+  font-size: 10px;
+  line-height: 1.7;
+  margin: 20px 0 0;
+}
+
+.nl-audience {
+  border-block: 1px solid #e0e7d9;
+  background: #edf2e5;
+}
+
+.nl-audience-inner {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 35px;
+  align-items: center;
+  padding-block: 29px;
+}
+
+.nl-audience .nl-eyebrow,
+.nl-audience p {
+  margin: 0;
+}
+
+.nl-audience-inner > p:last-child {
+  font-size: 15px;
+  color: #53694f;
+  line-height: 1.8;
+}
+
+.nl-section {
+  padding-block: 80px;
+  scroll-margin-top: 24px;
+}
+
+.nl-section-heading {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 50px;
+  align-items: end;
+  margin-bottom: 36px;
+}
+
+.nl-section-heading h2,
+.nl-faq-section h2,
+.nl-cta h2 {
+  font-size: clamp(27px, 3vw, 37px);
+  letter-spacing: -1.2px;
+  line-height: 1.25;
+}
+
+.nl-section-heading > p {
+  max-width: 450px;
+  color: #687a6b;
+  font-size: 15px;
+  line-height: 1.85;
+  margin: 0;
+}
+
+.nl-benefit-grid,
+.nl-aspect-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.nl-card {
+  padding: 30px;
+  background: #fff;
+  border: 1px solid #e1e8dc;
+  border-radius: 18px;
+}
+
+.nl-feature-icon {
+  display: inline-flex;
+  width: 45px;
+  height: 45px;
+  align-items: center;
+  justify-content: center;
+  background: #eaf2df;
+  border-radius: 13px;
+  color: #2b7555;
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 24px;
+}
+
+.nl-card h3,
+.nl-aspect h3,
+.nl-steps h3 {
+  font-size: 18px;
+  letter-spacing: -0.4px;
+  margin-bottom: 12px;
+}
+
+.nl-card p,
+.nl-aspect p,
+.nl-steps p {
+  color: #66786a;
+  font-size: 14px;
+  line-height: 1.85;
+  margin: 0;
+}
+
+.nl-aspects-section {
+  background: #fff;
+  border-block: 1px solid #e4e9df;
+  scroll-margin-top: 24px;
+}
+
+.nl-aspect {
+  padding: 27px;
+  background: #f7f8f3;
+  border: 1px solid #e6ebdf;
+  border-radius: 16px;
+}
+
+.nl-aspect-number {
+  display: block;
+  color: #758f64;
+  font-size: 12px;
+  font-weight: 800;
+  margin-bottom: 20px;
+}
+
+.nl-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 35px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nl-steps li {
+  padding-top: 24px;
+  border-top: 1px solid #d6e0ce;
+}
+
+.nl-step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 39px;
+  height: 39px;
+  margin-bottom: 21px;
+  border-radius: 50%;
+  background: #143c32;
+  color: #e4f0d0;
+  font-weight: 700;
+}
+
+.nl-faq-section {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 70px;
+  padding-block: 0 80px;
+}
+
+.nl-faq details {
+  border-bottom: 1px solid #dce5d5;
+}
+
+.nl-faq summary {
+  padding: 20px 5px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.nl-faq details p {
+  color: #617565;
+  padding: 0 5px 20px;
+  margin: 0;
+  line-height: 1.85;
+  font-size: 14px;
+}
+
+.nl-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 45px;
+  border-radius: 24px;
+  background: #143c32;
+  color: #fff;
+}
+
+.nl-cta .nl-eyebrow {
+  color: #d0e5af;
+}
+
+.nl-cta p:not(.nl-eyebrow) {
+  color: #c2d5c9;
+  margin: 18px 0 0;
+  max-width: 530px;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.nl-cta .nl-button {
+  flex-shrink: 0;
+}
+
+.nl-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  padding-block: 45px;
+}
+
+.nl-footer p {
+  font-size: 12px;
+  color: #6b7d6f;
+  margin: 14px 0 0;
+}
+
+@media (max-width: 1000px) {
+  .nl-links {
+    gap: 16px;
+    font-size: 12px;
+  }
+
+  .nl-hero {
+    gap: 35px;
+  }
+
+  .nl-hero h1 {
+    font-size: 45px;
+  }
+
+  .nl-preview {
+    padding: 25px;
+  }
+
+  .nl-card,
+  .nl-aspect {
+    padding: 23px;
+  }
+}
+
+@media (max-width: 800px) {
+  .nl-container {
+    width: calc(100% - 40px);
+  }
+
+  .nl-links {
+    display: none;
+  }
+
+  .nl-hero {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    padding-block: 45px 60px;
+  }
+
+  .nl-hero-copy {
+    max-width: 620px;
+  }
+
+  .nl-hero h1 {
+    font-size: clamp(38px, 7vw, 56px);
+  }
+
+  .nl-preview {
+    width: 100%;
+    max-width: 550px;
+    margin-inline: auto;
+    box-shadow: 8px 12px 0 #e8eddf;
+  }
+
+  .nl-audience-inner,
+  .nl-section-heading,
+  .nl-faq-section {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .nl-section {
+    padding-block: 55px;
+  }
+
+  .nl-benefit-grid,
+  .nl-aspect-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .nl-benefit-grid .nl-card:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .nl-steps {
+    gap: 20px;
+  }
+
+  .nl-faq-section {
+    padding-bottom: 55px;
+  }
+
+  .nl-cta {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 30px;
+    gap: 25px;
+  }
+}
+
+@media (max-width: 520px) {
+  .nl-container {
+    width: calc(100% - 32px);
+  }
+
+  .nl-nav {
+    min-height: 76px;
+    gap: 10px;
+  }
+
+  .nl-nav .brand {
+    font-size: 19px;
+    gap: 7px;
+  }
+
+  .nl-nav .brand-mark {
+    width: 35px;
+    height: 35px;
+    font-size: 23px;
+    border-radius: 11px;
+  }
+
+  .nl-nav-actions {
+    gap: 12px;
+  }
+
+  .nl-login {
+    font-size: 13px;
+  }
+
+  .nl-button-small {
+    font-size: 12px;
+    padding: 9px 12px;
+    gap: 8px;
+  }
+
+  .nl-hero h1 {
+    font-size: 39px;
+    letter-spacing: -1.8px;
+  }
+
+  .nl-intro {
+    font-size: 15px;
+  }
+
+  .nl-preview {
+    padding: 23px;
+  }
+
+  .nl-preview h2 {
+    font-size: 25px;
+  }
+
+  .nl-chart {
+    gap: 11px;
+  }
+
+  .nl-score-row {
+    gap: 18px;
+  }
+
+  .nl-score {
+    font-size: 49px;
+  }
+
+  .nl-benefit-grid,
+  .nl-aspect-grid,
+  .nl-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .nl-benefit-grid .nl-card:last-child {
+    grid-column: auto;
+  }
+
+  .nl-steps {
+    gap: 28px;
+  }
+
+  .nl-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nl-button {
+    transition: none;
+  }
+
+  .nl-button:hover {
+    transform: none;
+  }
+}

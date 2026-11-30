@@ -1,0 +1,163 @@
+.np-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.6fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.np-card {
+  text-align: center;
+}
+
+.np-card > .avatar {
+  margin: 0 auto 18px;
+}
+
+.np-card > h2 {
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+
+.np-card > p {
+  color: #64796f;
+}
+
+.np-id {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #edf3e6;
+  color: #143c32;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.np-details {
+  margin: 28px 0;
+  text-align: left;
+}
+
+.np-details > div {
+  padding: 16px 0;
+  border-top: 1px solid #e1e8dc;
+}
+
+.np-details dt {
+  margin-bottom: 6px;
+  color: #64796f;
+  font-size: 13px;
+}
+
+.np-details dd {
+  margin: 0;
+  color: #143c32;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.np-note {
+  padding: 18px;
+  border-radius: 16px;
+  background: #f0f4e9;
+  text-align: left;
+}
+
+.np-note strong {
+  color: #143c32;
+  font-size: 14px;
+}
+
+.np-note p {
+  margin: 8px 0 0;
+  color: #52695e;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.np-section-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.np-number {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #e7efdc;
+  color: #143c32;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.np-section-title h2 {
+  margin: 0 0 6px;
+  font-size: 21px;
+}
+
+.np-section-title p {
+  margin: 0;
+  color: #64796f;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.np-section-divider {
+  margin-top: 28px;
+  padding-top: 28px;
+  border-top: 1px solid #e1e8dc;
+}
+
+.np-help {
+  margin: 0 0 24px;
+  color: #64796f;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.np-account-note {
+  margin: 24px 0;
+}
+
+.np-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid #e1e8dc;
+}
+
+.np-actions p {
+  margin: 0;
+  color: #64796f;
+  font-size: 13px;
+}
+
+@media (max-width: 960px) {
+  .np-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .np-form-panel .two-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .np-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .np-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

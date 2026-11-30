@@ -1,0 +1,12 @@
+/private/config.php
+.env*
+!.env.example
+client_secret*.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.log
+*.zip
+*.sql
+!/database/schema.sql
