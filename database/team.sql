@@ -1,0 +1,63 @@
+CREATE TABLE IF NOT EXISTS team_members (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  owner_id BIGINT UNSIGNED NOT NULL,
+  name VARCHAR(80) NOT NULL,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  status ENUM('pending','approved','rejected','revoked') NOT NULL DEFAULT 'pending',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (owner_id) REFERENCES users(id),
+  INDEX (owner_id, status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS team_reports (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  owner_id BIGINT UNSIGNED NOT NULL,
+  member_id BIGINT UNSIGNED NULL,
+  title VARCHAR(120) NOT NULL,
+  description TEXT NOT NULL,
+  status ENUM('new','working','closed') NOT NULL DEFAULT 'new',
+  followup TEXT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (member_id) REFERENCES team_members(id),
+  FOREIGN KEY (owner_id) REFERENCES users(id),
+  INDEX (owner_id, id),
+  INDEX (member_id, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS site_admins (
+  user_id BIGINT UNSIGNED PRIMARY KEY,
+  FOREIGN KEY (user_id) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS admin_activity (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  admin_id BIGINT UNSIGNED NOT NULL,
+  member_id BIGINT UNSIGNED NOT NULL,
+  action VARCHAR(60) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (admin_id) REFERENCES users(id),
+  FOREIGN KEY (member_id) REFERENCES team_members(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS team_reminders (
+  owner_id BIGINT UNSIGNED PRIMARY KEY,
+  enabled BOOLEAN NOT NULL DEFAULT FALSE,
+  weekday TINYINT UNSIGNED NOT NULL,
+  send_time TIME NOT NULL,
+  FOREIGN KEY (owner_id) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+ALTER TABLE team_reports
+  ADD COLUMN IF NOT EXISTS report_type ENUM('incident','routine') NOT NULL DEFAULT 'incident',
+  ADD COLUMN IF NOT EXISTS condition_status ENUM('normal','issue') NULL,
+  ADD COLUMN IF NOT EXISTS followed_up_at TIMESTAMP NULL DEFAULT NULL;
+
+ALTER TABLE team_members
+  ADD COLUMN IF NOT EXISTS can_report BOOLEAN NOT NULL DEFAULT TRUE,
+  ADD COLUMN IF NOT EXISTS can_assess BOOLEAN NOT NULL DEFAULT FALSE;
+
+ALTER TABLE assessments
+  ADD COLUMN IF NOT EXISTS member_id BIGINT UNSIGNED NULL,
+  ADD COLUMN IF NOT EXISTS submitted_by VARCHAR(80) NULL,
+  ADD INDEX IF NOT EXISTS ix_assessment_member (user_id, member_id, id);
