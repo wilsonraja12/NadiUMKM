@@ -1,4 +1,4 @@
-/private/config.php
+﻿/private/config.php
 .env*
 !.env.example
 client_secret*.json
@@ -10,3 +10,7 @@ client_secret*.json
 *.zip
 *.sql
 !/database/schema.sql
+private/config.php
+private/invites/
+private/hosted-reminders.json
+.env

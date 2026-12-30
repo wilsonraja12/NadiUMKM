@@ -1,0 +1,987 @@
+/* Tombol pengalih tema (Terang / Gelap) & tata letak pendukung */
+.auth-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 7px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.theme-toggle:hover {
+  background: #edf2e8;
+  border-color: var(--green);
+}
+
+.theme-toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--green);
+}
+
+.theme-toggle .icon {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 650px) {
+  .topbar .theme-toggle-label,
+  .nl-theme-toggle .theme-toggle-label {
+    display: none;
+  }
+
+  .topbar .theme-toggle,
+  .nl-theme-toggle {
+    min-height: 36px;
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+/* ==========================================================================
+   Tema Gelap NadiUMKM (hanya pada layar, cetak tetap latar putih bersih)
+   ========================================================================== */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --forest: #246c54;
+    --green: #58c89b;
+    --mint: #dcedbd;
+    --paper: #0d1512;
+    --ink: #e8f1ed;
+    --muted: #98afa4;
+    --line: #243830;
+    --white: #14201c;
+    --orange: #e69a58;
+    --shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
+  }
+
+  :root[data-theme="dark"] body {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  :root[data-theme="dark"] .skip {
+    background: var(--white);
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+
+  /* Tombol & elemen interaktif umum */
+  :root[data-theme="dark"] .theme-toggle {
+    background: #182721;
+    border-color: #2b4339;
+    color: var(--ink);
+  }
+
+  :root[data-theme="dark"] .theme-toggle:hover {
+    background: #21352d;
+    border-color: var(--green);
+  }
+
+  :root[data-theme="dark"] .theme-toggle-icon {
+    color: #f3c969;
+  }
+
+  :root[data-theme="dark"] .btn {
+    background: #246c54;
+    border-color: #2f8468;
+    color: #f5fbf8;
+  }
+
+  :root[data-theme="dark"] .btn:hover:not(:disabled) {
+    background: #2d8266;
+  }
+
+  :root[data-theme="dark"] .btn.secondary {
+    background: #192923;
+    border-color: #2b4238;
+    color: var(--ink);
+  }
+
+  :root[data-theme="dark"] .btn.secondary:hover:not(:disabled) {
+    background: #22382f;
+  }
+
+  /* Shell, Sidebar, Topbar */
+  :root[data-theme="dark"] .sidebar {
+    background: #09100e;
+    border-right: 1px solid #1b2b24;
+    color: #d6e4dc;
+  }
+
+  :root[data-theme="dark"] .sidebar .brand-mark,
+  :root[data-theme="dark"] .auth-aside .brand-mark {
+    background: var(--mint);
+    color: #0e2820;
+  }
+
+  :root[data-theme="dark"] .nav-item.active {
+    background: var(--mint);
+    color: #0e2820;
+  }
+
+  :root[data-theme="dark"] .nav-item.active .nav-badge {
+    background: #0e2820;
+    color: var(--mint);
+  }
+
+  :root[data-theme="dark"] .topbar {
+    background: rgba(15, 25, 21, 0.88);
+    border-bottom-color: var(--line);
+  }
+
+  :root[data-theme="dark"] .breadcrumb span {
+    color: #4c6459;
+  }
+
+  :root[data-theme="dark"] .avatar {
+    background: #21372e;
+    color: var(--mint);
+  }
+
+  :root[data-theme="dark"] .avatar.has-photo {
+    background: var(--white);
+    border-color: #314d42;
+  }
+
+  :root[data-theme="dark"] .app-footer {
+    color: #779084;
+  }
+
+  /* Kartu, Panel, Tabel, Banner & Lencana */
+  :root[data-theme="dark"] .panel,
+  :root[data-theme="dark"] .metric {
+    background: var(--white);
+    border-color: var(--line);
+  }
+
+  :root[data-theme="dark"] .metric .icon {
+    color: #6ea88f;
+  }
+
+  :root[data-theme="dark"] .metric strong em {
+    color: #7f978c;
+  }
+
+  :root[data-theme="dark"] .pill,
+  :root[data-theme="dark"] .factor-value,
+  :root[data-theme="dark"] .delta {
+    background: #1f332b;
+    color: #d4e6dd;
+  }
+
+  :root[data-theme="dark"] .icon-box,
+  :root[data-theme="dark"] .empty-icon {
+    background: #1c3128;
+    color: var(--green);
+  }
+
+  :root[data-theme="dark"] .badge.good,
+  :root[data-theme="dark"] .ng-category--good {
+    background: #193829;
+    color: #8ce0b3;
+  }
+
+  :root[data-theme="dark"] .badge.watch,
+  :root[data-theme="dark"] .ng-category--watch {
+    background: #3a2e12;
+    color: #f6d27a;
+  }
+
+  :root[data-theme="dark"] .badge.attention,
+  :root[data-theme="dark"] .ng-category--attention {
+    background: #3d2414;
+    color: #f8b88b;
+  }
+
+  :root[data-theme="dark"] .badge.urgent,
+  :root[data-theme="dark"] .ng-category--urgent {
+    background: #3d1b1b;
+    color: #fca5a5;
+  }
+
+  :root[data-theme="dark"] .welcome-banner {
+    background: linear-gradient(135deg, #162922 0%, #1c352b 100%);
+    border-color: #29493c;
+  }
+
+  :root[data-theme="dark"] .welcome-banner p {
+    color: #a3bdb0;
+  }
+
+  :root[data-theme="dark"] .business-id {
+    background: rgba(13, 21, 18, 0.65);
+    border-color: #2f5244;
+    color: var(--mint);
+  }
+
+  :root[data-theme="dark"] .banner-leaf {
+    color: rgba(124, 189, 152, 0.14);
+  }
+
+  :root[data-theme="dark"] .task-pill {
+    background: #192e25;
+    border-color: #2c4f40;
+    color: #cbeadb;
+  }
+
+  :root[data-theme="dark"] .task-pill:hover {
+    background: #213b30;
+  }
+
+  :root[data-theme="dark"] .task-pill.warn {
+    background: #362a11;
+    border-color: #5e481b;
+    color: #f7d688;
+  }
+
+  :root[data-theme="dark"] .task-pill.warn:hover {
+    background: #433415;
+  }
+
+  :root[data-theme="dark"] .soft-note,
+  :root[data-theme="dark"] .assessment-guide .soft-note,
+  :root[data-theme="dark"] .notice {
+    background: #192822;
+    border-color: var(--line);
+    color: #a8bfb4;
+  }
+
+  :root[data-theme="dark"] th {
+    background: #192923;
+    color: #a6bdb2;
+  }
+
+  :root[data-theme="dark"] td {
+    border-bottom-color: #21332c;
+  }
+
+  :root[data-theme="dark"] td small {
+    color: #849c90;
+  }
+
+  :root[data-theme="dark"] #toast {
+    background: #1d352c;
+    border-color: #365c4d;
+    color: #f2faf6;
+  }
+
+  /* Formulir, Login, Pendaftaran, Lupa Sandi */
+  :root[data-theme="dark"] .auth-aside {
+    background: #09100e;
+    border-right: 1px solid #1b2b24;
+  }
+
+  :root[data-theme="dark"] .auth-main {
+    background: var(--paper);
+  }
+
+  :root[data-theme="dark"] .auth-roles {
+    background: #16241f;
+    border-color: var(--line);
+  }
+
+  :root[data-theme="dark"] .auth-roles a {
+    color: var(--muted);
+  }
+
+  :root[data-theme="dark"] .auth-roles a[aria-current] {
+    background: #246c54;
+    color: #fff;
+  }
+
+  :root[data-theme="dark"] .field input,
+  :root[data-theme="dark"] .field select,
+  :root[data-theme="dark"] .filter select {
+    background: #0f1916;
+    border-color: #2b4238;
+    color: var(--ink);
+  }
+
+  :root[data-theme="dark"] .field input::placeholder {
+    color: #698075;
+  }
+
+  :root[data-theme="dark"] .strength-bars i {
+    background: #23362e;
+  }
+
+  :root[data-theme="dark"] .strength-row[data-strength="3"] {
+    --strength: #4cc394;
+  }
+
+  :root[data-theme="dark"] .strength-row[data-strength="4"] {
+    --strength: #80e0b7;
+  }
+
+  :root[data-theme="dark"] .match-ok {
+    color: #58c89b;
+  }
+
+  :root[data-theme="dark"] .match-error {
+    color: #f89898;
+  }
+
+  :root[data-theme="dark"] .form-error,
+  :root[data-theme="dark"] .notice.error,
+  :root[data-theme="dark"] .assistant-error {
+    background: #311818;
+    border-color: #632d2d;
+    color: #ffb4ab;
+  }
+
+  /* Kuesioner Penilaian, Skeleton Hermes, dan Halaman Hasil */
+  :root[data-theme="dark"] .factor-nav button > span {
+    background: #1d3028;
+    color: var(--ink);
+  }
+
+  :root[data-theme="dark"] .factor-nav button.selected {
+    background: #1d362c;
+    color: var(--mint);
+  }
+
+  :root[data-theme="dark"] .factor-nav button.selected > span {
+    background: var(--green);
+    color: #0b1c16;
+  }
+
+  :root[data-theme="dark"] .factor-nav button.selected > span .icon {
+    color: #0b1c16;
+  }
+
+  :root[data-theme="dark"] .questionnaire progress,
+  :root[data-theme="dark"] .questionnaire progress::-webkit-progress-bar,
+  :root[data-theme="dark"] .bar-track {
+    background: #21342c;
+  }
+
+  :root[data-theme="dark"] .answer {
+    background: #172620;
+    border-color: #283e35;
+  }
+
+  :root[data-theme="dark"] .answer:hover {
+    border-color: #468a6f;
+  }
+
+  :root[data-theme="dark"] .answer.chosen {
+    background: #1c352b;
+    border-color: var(--green);
+  }
+
+  :root[data-theme="dark"] .answer-number {
+    background: #101b17;
+    border-color: #294036;
+    color: var(--ink);
+  }
+
+  :root[data-theme="dark"] .answer.chosen .answer-number {
+    background: var(--green);
+    border-color: var(--green);
+    color: #0b1c16;
+  }
+
+  :root[data-theme="dark"] .review-list button {
+    background: #182822;
+    border-color: var(--line);
+    color: var(--ink);
+  }
+
+  :root[data-theme="dark"] .hermes-spinner {
+    border-color: #253b32;
+    border-top-color: var(--green);
+  }
+
+  :root[data-theme="dark"] .hermes-skeleton-row {
+    background: #172620;
+    border-color: var(--line);
+  }
+
+  :root[data-theme="dark"] .hermes-skeleton-title,
+  :root[data-theme="dark"] .hermes-skeleton-line {
+    background: linear-gradient(90deg, #1b2d26 25%, #253d34 50%, #1b2d26 75%);
+    background-size: 200% 100%;
+  }
+
+  :root[data-theme="dark"] .result-banner {
+    background: #172e24;
+    border-color: #294d3d;
+  }
+
+  :root[data-theme="dark"] .result-banner.watch {
+    background: #2d2614;
+    border-color: #524320;
+  }
+
+  :root[data-theme="dark"] .result-banner.attention {
+    background: #302015;
+    border-color: #593922;
+  }
+
+  :root[data-theme="dark"] .result-banner.urgent {
+    background: #311a1a;
+    border-color: #5c2d2d;
+  }
+
+  :root[data-theme="dark"] .result-banner .pill {
+    background: rgba(13, 21, 18, 0.55);
+    color: var(--ink);
+  }
+
+  :root[data-theme="dark"] .big-score span {
+    color: #93aba0;
+  }
+
+  /* Grafik Radar & Grafik Tren SVG */
+  :root[data-theme="dark"] .radar polygon[stroke="#dce5de"],
+  :root[data-theme="dark"] .radar path[stroke="#dce5de"] {
+    stroke: #2b4238;
+  }
+
+  :root[data-theme="dark"] .radar polygon[fill="#f6f8f4"],
+  :root[data-theme="dark"] .radar polygon[fill="#f7f9f5"] {
+    fill: #172620;
+  }
+
+  :root[data-theme="dark"] .radar text {
+    fill: #bdd0c6;
+  }
+
+  :root[data-theme="dark"] .radar text.axis {
+    fill: #849c90;
+  }
+
+  :root[data-theme="dark"] .radar-point circle[stroke="#fff"] {
+    stroke: #14201c;
+  }
+
+  :root[data-theme="dark"] .nadi-trend-chart line {
+    stroke: #283d34;
+  }
+
+  :root[data-theme="dark"] .nadi-trend-chart text {
+    fill: #98afa4;
+  }
+
+  :root[data-theme="dark"] .nadi-trend-chart text[font-weight="700"] {
+    fill: #e8f1ed;
+  }
+
+  :root[data-theme="dark"] .nadi-trend-chart a circle:last-of-type {
+    stroke: #14201c;
+  }
+
+  /* Tren Dashboard */
+  :root[data-theme="dark"] .nadi-trend-summary {
+    background: #182922;
+    border-color: #294338;
+  }
+
+  :root[data-theme="dark"] .nadi-trend-summary > strong {
+    color: var(--ink);
+  }
+
+  :root[data-theme="dark"] .nadi-trend-summary > strong > span,
+  :root[data-theme="dark"] .nadi-trend-caption,
+  :root[data-theme="dark"] .nadi-trend-table caption {
+    color: var(--muted);
+  }
+
+  :root[data-theme="dark"] .nadi-trend-summary p {
+    color: #b7cbc1;
+  }
+
+  :root[data-theme="dark"] .nadi-trend-details {
+    border-top-color: var(--line);
+  }
+
+  :root[data-theme="dark"] .nadi-trend-details summary {
+    color: var(--green);
+  }
+
+  :root[data-theme="dark"] .nadi-trend-table th {
+    background: #192923;
+    color: #b7cbc1;
+  }
+
+  :root[data-theme="dark"] .nadi-trend-table th,
+  :root[data-theme="dark"] .nadi-trend-table td {
+    border-bottom-color: var(--line);
+  }
+
+  /* Perbandingan 428 UMKM (Benchmark) */
+  :root[data-theme="dark"] .nadi-bench-notice {
+    background: #2f2612;
+    border-color: #57451f;
+    color: #f4d88c;
+  }
+
+  :root[data-theme="dark"] .nadi-bench-tools label,
+  :root[data-theme="dark"] .nadi-bench-caption,
+  :root[data-theme="dark"] .nadi-bench-value,
+  :root[data-theme="dark"] .nadi-bench-legend {
+    color: #b8ccc1;
+  }
+
+  :root[data-theme="dark"] .nadi-bench-tools select {
+    background: #0f1916;
+    border-color: #2b4238;
+    color: var(--ink);
+  }
+
+  :root[data-theme="dark"] .nadi-bench-block > p,
+  :root[data-theme="dark"] .nadi-bench-label small {
+    color: var(--muted);
+  }
+
+  :root[data-theme="dark"] .nadi-bench-track {
+    background: #20332b;
+  }
+
+  :root[data-theme="dark"] .nadi-bench-mark {
+    background: var(--mint);
+    border-color: #14201c;
+  }
+
+  :root[data-theme="dark"] .nadi-bench-summary {
+    background: #182922;
+    border-color: #294338;
+  }
+
+  :root[data-theme="dark"] .nadi-bench-summary > strong {
+    color: var(--ink);
+  }
+
+  :root[data-theme="dark"] .nadi-bench-summary > strong > span {
+    color: var(--muted);
+  }
+
+  :root[data-theme="dark"] .nadi-bench-summary p {
+    color: #b8ccc1;
+  }
+
+  :root[data-theme="dark"] .nadi-bench-alert {
+    background: #182922;
+    border-color: #2d4c3e;
+  }
+
+  :root[data-theme="dark"] .nadi-bench-alert.nadi-bench-bagus {
+    background: #162b21;
+    border-color: #34664c;
+  }
+
+  :root[data-theme="dark"] .nadi-bench-alert.nadi-bench-sedang {
+    background: #2c2412;
+    border-color: #665022;
+  }
+
+  :root[data-theme="dark"] .nadi-bench-alert.nadi-bench-perlu {
+    background: #2f1a1a;
+    border-color: #663232;
+  }
+
+  :root[data-theme="dark"] .nadi-bench-rank {
+    color: var(--mint);
+  }
+
+  :root[data-theme="dark"] .nadi-bench-rank small,
+  :root[data-theme="dark"] .nadi-bench-message .nadi-bench-sub {
+    color: var(--muted);
+  }
+
+  :root[data-theme="dark"] .nadi-bench-rank span,
+  :root[data-theme="dark"] .nadi-bench-message p,
+  :root[data-theme="dark"] .nadi-bench-advice ul {
+    color: #c5d7ce;
+  }
+
+  :root[data-theme="dark"] .nadi-bench-advice {
+    background: rgba(13, 21, 18, 0.55);
+  }
+
+  :root[data-theme="dark"] .nadi-bench-you {
+    background: var(--mint);
+    color: #0e2820;
+  }
+
+  :root[data-theme="dark"] .nadi-bench-radar-box {
+    background: #182721;
+    border-color: var(--line);
+  }
+
+  :root[data-theme="dark"] .nadi-bench-delta.up {
+    background: #193829;
+    color: #8ce0b3;
+  }
+
+  :root[data-theme="dark"] .nadi-bench-delta.down {
+    background: #3d2414;
+    color: #f8b88b;
+  }
+
+  /* Riwayat Penilaian */
+  :root[data-theme="dark"] .nadi-history-heading p,
+  :root[data-theme="dark"] .nadi-history-caption,
+  :root[data-theme="dark"] .nadi-history-empty p,
+  :root[data-theme="dark"] .nadi-history-note {
+    color: var(--muted);
+  }
+
+  :root[data-theme="dark"] .nadi-history-count {
+    background: #1d3229;
+    color: var(--mint);
+  }
+
+  :root[data-theme="dark"] .nadi-history-tools {
+    background: #182721;
+    border-color: var(--line);
+  }
+
+  :root[data-theme="dark"] .nadi-history-tools label,
+  :root[data-theme="dark"] .nadi-history-caption strong,
+  :root[data-theme="dark"] .nadi-history-empty h3,
+  :root[data-theme="dark"] .nadi-history-note strong {
+    color: var(--ink);
+  }
+
+  :root[data-theme="dark"] .nadi-history-tools select {
+    background-color: #0f1916;
+    border-color: #2b4238;
+    color: var(--ink);
+  }
+
+  :root[data-theme="dark"] .nadi-history tbody tr:hover {
+    background: #192923;
+  }
+
+  :root[data-theme="dark"] .nadi-history-note {
+    background: #182721;
+  }
+
+  /* Profil Usaha */
+  :root[data-theme="dark"] .np-card > p,
+  :root[data-theme="dark"] .np-details dt,
+  :root[data-theme="dark"] .np-section-title p,
+  :root[data-theme="dark"] .np-help,
+  :root[data-theme="dark"] .np-actions p,
+  :root[data-theme="dark"] .np-avatar-hint {
+    color: var(--muted);
+  }
+
+  :root[data-theme="dark"] .np-avatar-hint.is-error,
+  :root[data-theme="dark"] .np-avatar-remove {
+    color: #f89898;
+  }
+
+  :root[data-theme="dark"] .np-avatar-remove:hover:not(:disabled) {
+    background: rgba(248, 152, 152, 0.12);
+  }
+
+  :root[data-theme="dark"] .np-avatar-badge {
+    background: #246c54;
+    border-color: var(--white);
+  }
+
+  :root[data-theme="dark"] .np-id,
+  :root[data-theme="dark"] .np-number {
+    background: #1e342b;
+    color: var(--mint);
+  }
+
+  :root[data-theme="dark"] .np-details > div,
+  :root[data-theme="dark"] .np-section-divider,
+  :root[data-theme="dark"] .np-actions {
+    border-top-color: var(--line);
+  }
+
+  :root[data-theme="dark"] .np-details dd,
+  :root[data-theme="dark"] .np-note strong {
+    color: var(--ink);
+  }
+
+  :root[data-theme="dark"] .np-note {
+    background: #182822;
+  }
+
+  :root[data-theme="dark"] .np-note p {
+    color: #abbfb5;
+  }
+
+  :root[data-theme="dark"] .np-theme-card {
+    background: #172620;
+    border-color: #294036;
+  }
+
+  :root[data-theme="dark"] .np-theme-card.is-active {
+    background: #1d352b;
+    border-color: var(--green);
+  }
+
+  :root[data-theme="dark"] .np-theme-icon {
+    background: #21372e;
+    color: var(--mint);
+  }
+
+  :root[data-theme="dark"] .np-theme-card.is-active .np-theme-icon {
+    background: var(--green);
+    color: #0b1c16;
+  }
+
+  /* Tim, Laporan & Asisten AI */
+  :root[data-theme="dark"] .team-card :is(input, textarea, select),
+  :root[data-theme="dark"] #assistant-form textarea {
+    background: #0f1916;
+    border-color: #2b4238;
+    color: var(--ink);
+  }
+
+  :root[data-theme="dark"] .team-save-status:not(:empty) {
+    background: #173326;
+    border-color: #2d5c45;
+    color: #9be4be;
+  }
+
+  :root[data-theme="dark"] .team-save-status.is-error:not(:empty) {
+    background: #311818;
+    border-color: #632d2d;
+    color: #ffb4ab;
+  }
+
+  :root[data-theme="dark"] .team-error {
+    color: #f89898;
+  }
+
+  :root[data-theme="dark"] #team-alert:not(:empty) {
+    background: #182922;
+  }
+
+  :root[data-theme="dark"] .team-status-pill {
+    background: #20342c;
+    color: #d6e8df;
+  }
+
+  :root[data-theme="dark"] .team-status-pill.is-working {
+    background: #3a2e12;
+    color: #f6d27a;
+  }
+
+  :root[data-theme="dark"] .team-status-pill.is-closed,
+  :root[data-theme="dark"] .team-status-pill.is-approved {
+    background: #193829;
+    color: #8ce0b3;
+  }
+
+  :root[data-theme="dark"] .assistant-bubble {
+    background: #192a23;
+    border-color: #294238;
+    color: var(--ink);
+  }
+
+  :root[data-theme="dark"] .assistant-bubble.user-bubble {
+    background: #246c54;
+    border-color: #2f8468;
+    color: #fff;
+  }
+
+  /* Panduan Penilaian */
+  :root[data-theme="dark"] .ng-guide {
+    --ng-ink: #e8f1ed;
+    --ng-green: #58c89b;
+    --ng-muted: #9ab0a5;
+    --ng-border: #253a31;
+  }
+
+  :root[data-theme="dark"] .ng-intro,
+  :root[data-theme="dark"] .ng-closing {
+    background: linear-gradient(135deg, #162922 0%, #1b3229 100%);
+    border-color: #29473b;
+  }
+
+  :root[data-theme="dark"] .ng-intro p,
+  :root[data-theme="dark"] .ng-purpose ul,
+  :root[data-theme="dark"] .ng-closing p {
+    color: #b4c8be;
+  }
+
+  :root[data-theme="dark"] .ng-purpose {
+    background: rgba(13, 21, 18, 0.58);
+    border-color: #29453a;
+  }
+
+  :root[data-theme="dark"] .ng-nav button,
+  :root[data-theme="dark"] .ng-factor {
+    background: var(--white);
+  }
+
+  :root[data-theme="dark"] .ng-nav button:hover {
+    background: #1e332a;
+  }
+
+  :root[data-theme="dark"] .ng-steps article,
+  :root[data-theme="dark"] .ng-example,
+  :root[data-theme="dark"] .ng-note {
+    background: #182721;
+  }
+
+  :root[data-theme="dark"] .ng-number {
+    background: #21392f;
+    color: var(--mint);
+  }
+
+  /* Halaman Beranda Publik (Landing Page) */
+  :root[data-theme="dark"] .nl-page {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  :root[data-theme="dark"] .nl-header {
+    background: rgba(13, 21, 18, 0.9);
+    border-bottom-color: var(--line);
+  }
+
+  :root[data-theme="dark"] .nl-links a:hover,
+  :root[data-theme="dark"] .nl-login:hover,
+  :root[data-theme="dark"] .nl-text-link:hover,
+  :root[data-theme="dark"] .nl-eyebrow,
+  :root[data-theme="dark"] .nl-hero h1 span {
+    color: var(--green);
+  }
+
+  :root[data-theme="dark"] .nl-button {
+    background: #246c54;
+    border-color: #2f8468;
+    color: #fff;
+  }
+
+  :root[data-theme="dark"] .nl-button:hover {
+    background: #2d8266;
+  }
+
+  :root[data-theme="dark"] .nl-button-light {
+    background: var(--mint);
+    border-color: var(--mint);
+    color: #0e2820;
+  }
+
+  :root[data-theme="dark"] .nl-button-light:hover {
+    background: #ecf5d5;
+    color: #0e2820;
+  }
+
+  :root[data-theme="dark"] .nl-intro,
+  :root[data-theme="dark"] .nl-small-note,
+  :root[data-theme="dark"] .nl-muted,
+  :root[data-theme="dark"] .nl-score > span,
+  :root[data-theme="dark"] .nl-score-caption,
+  :root[data-theme="dark"] .nl-chart-label,
+  :root[data-theme="dark"] .nl-preview-tip p,
+  :root[data-theme="dark"] .nl-preview-disclaimer,
+  :root[data-theme="dark"] .nl-section-heading > p,
+  :root[data-theme="dark"] .nl-card p,
+  :root[data-theme="dark"] .nl-aspect p,
+  :root[data-theme="dark"] .nl-steps p,
+  :root[data-theme="dark"] .nl-faq details p,
+  :root[data-theme="dark"] .nl-footer p {
+    color: var(--muted);
+  }
+
+  :root[data-theme="dark"] .nl-preview,
+  :root[data-theme="dark"] .nl-card,
+  :root[data-theme="dark"] .sample-card,
+  :root[data-theme="dark"] .benefit {
+    background: var(--white);
+    border-color: var(--line);
+  }
+
+  :root[data-theme="dark"] .nl-preview {
+    box-shadow: 14px 18px 0 #182922;
+  }
+
+  :root[data-theme="dark"] .nl-demo-tag {
+    background: #1e332b;
+    color: #b7d6c7;
+  }
+
+  :root[data-theme="dark"] .nl-status {
+    background: #3a2e12;
+    color: #f6d27a;
+  }
+
+  :root[data-theme="dark"] .nl-chart {
+    border-bottom-color: var(--line);
+  }
+
+  :root[data-theme="dark"] .nl-chart-value {
+    color: #a8d4bf;
+  }
+
+  :root[data-theme="dark"] .nl-audience,
+  :root[data-theme="dark"] .method-strip {
+    background: #14221d;
+    border-color: var(--line);
+  }
+
+  :root[data-theme="dark"] .nl-audience-inner > p:last-child {
+    color: #b5cbc0;
+  }
+
+  :root[data-theme="dark"] .nl-feature-icon {
+    background: #1d332a;
+    color: var(--green);
+  }
+
+  :root[data-theme="dark"] .nl-aspects-section {
+    background: #101b17;
+    border-color: var(--line);
+  }
+
+  :root[data-theme="dark"] .nl-aspect {
+    background: var(--white);
+    border-color: var(--line);
+  }
+
+  :root[data-theme="dark"] .nl-aspect-number {
+    color: var(--green);
+  }
+
+  :root[data-theme="dark"] .nl-steps li,
+  :root[data-theme="dark"] .nl-faq details {
+    border-color: var(--line);
+  }
+
+  :root[data-theme="dark"] .nl-step-number {
+    background: #246c54;
+    color: var(--mint);
+  }
+
+  :root[data-theme="dark"] .nl-cta {
+    background: linear-gradient(135deg, #152b22 0%, #1d3c30 100%);
+    border: 1px solid #2b5041;
+  }
+
+  :root[data-theme="dark"] .orb-one {
+    background: #162821;
+  }
+
+  :root[data-theme="dark"] .orb-two {
+    background: #1c2820;
+  }
+}

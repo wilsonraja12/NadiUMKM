@@ -1,0 +1,81 @@
+{
+  "name": "NadiUMKM v2 - Perhitungan",
+  "nodes": [
+    {
+      "id": "nadi-v2-webhook",
+      "name": "Terima penilaian",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        260,
+        300
+      ],
+      "webhookId": "nadiumkm-v2-local",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "nadiumkm-v2",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "nadi-v2-code",
+      "name": "Validasi dan hitung",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body;\nconst keys = ['sumber_daya','kepemimpinan','lingkungan_kerja','nilai_organisasi','stabilitas','kinerja'];\nconst errors = [];\nif (!b || typeof b !== 'object' || Array.isArray(b)) return [{json:{success:false,message:'Body harus berupa objek JSON.',errors:['Body tidak valid.']}}];\nif (typeof b.id_umkm !== 'string' || !/^UMKM[0-9]{3,20}$/.test(b.id_umkm)) errors.push('ID UMKM tidak valid.');\nfor (const key of keys) if (!Number.isInteger(b[key]) || b[key] < 1 || b[key] > 5) errors.push(key + ' harus bilangan bulat 1 sampai 5.');\nif (errors.length) return [{json:{success:false,message:'Periksa jawaban penilaian.',errors}}];\nconst total = keys.reduce((n,k)=>n+b[k],0);\nconst tier = total>=25 ? ['SANGAT_SEHAT','Sangat Sehat','Best Practice'] : total>=19 ? ['SEHAT','Sehat','Perlu Perhatian'] : total>=13 ? ['CUKUP_SEHAT','Cukup Sehat','Perlu Intervensi'] : ['KURANG_SEHAT','Kurang Sehat','Prioritas Intervensi'];\nreturn [{json:{success:true,errors:[],data:{id_umkm:b.id_umkm,total_skor:total,skor_maksimal:30,status:tier[0],status_label:tier[1],label:tier[2],detail_per_faktor:Object.fromEntries(keys.map(k=>[k,b[k]]))}}}];"
+      }
+    },
+    {
+      "id": "nadi-v2-respond",
+      "name": "Kembalikan hasil",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        740,
+        300
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": "={{ $json.success ? 200 : 400 }}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Terima penilaian": {
+      "main": [
+        [
+          {
+            "node": "Validasi dan hitung",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validasi dan hitung": {
+      "main": [
+        [
+          {
+            "node": "Kembalikan hasil",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

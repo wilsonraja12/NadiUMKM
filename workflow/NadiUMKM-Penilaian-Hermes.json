@@ -1,0 +1,70 @@
+{
+  "id": "NadiHermesEval01",
+  "name": "NadiUMKM - Penilaian Hermes",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  },
+  "nodes": [
+    {
+      "id": "nadi-interview-hook",
+      "name": "Terima permintaan",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "nadiumkm-penilaian-ai",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "nadiumkm-penilaian-ai",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "oDGOt9O7rhDsWZGa",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "id": "nadi-interview-hermes",
+      "name": "Tanya Hermes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        270,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'hermes3:3b', stream: false, format: $json.body.schema, messages: [{role: 'system', content: $json.body.system}, {role: 'user', content: $json.body.context}], options: {temperature: 0.2, num_predict: 768, num_ctx: 4096} }) }}",
+        "options": {
+          "timeout": 37000
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Terima permintaan": {
+      "main": [
+        [
+          {
+            "node": "Tanya Hermes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -108,7 +108,10 @@
 
     function assessmentPanel(member,assessments = []) {
       let answered = 0;
-      try { answered = Object.keys(JSON.parse(sessionStorage.getItem(`nadi-draft-member-${member.id}`))?.answers ?? {}).length; } catch {}
+      try {
+        const rawDraft = sessionStorage.getItem(`nadi-hermes-draft-v2-member-${member.id}`) ?? sessionStorage.getItem(`nadi-draft-member-${member.id}`);
+        answered = Object.keys(JSON.parse(rawDraft)?.answers ?? {}).length;
+      } catch {}
       const scores = assessments.map(row=>`<li><span>${esc(formatDate(row.created_at.replace(' ','T')+'+07:00'))}</span><strong>${esc(row.total_score)} / 30</strong></li>`).join('');
       const ready = Number(member.can_assess) === 1;
       const saved = assessments.some(row=>String(row.id) === detail);
@@ -142,8 +145,14 @@
     function memberList(members) {
       return members.map(member => {
         const buttons = member.status === "pending"
-          ? '<button class="btn" name="status" value="approved">Setujui</button><button class="btn secondary" name="status" value="rejected">Tolak</button>'
+          ? '<button class="btn" name="status" value="approved">Setujui & kirim kode undangan</button><button class="btn secondary" name="status" value="rejected">Tolak</button>'
           : (member.status === "approved" ? '<button class="btn secondary" name="status" value="revoked">Cabut akses masuk</button>' : "");
+        const resendForm = member.invite_pending
+          ? '<form data-action="team_resend_invite"><input type="hidden" name="id" value="' + esc(member.id) + '"><button class="btn secondary" type="submit">Kirim ulang kode undangan</button></form>'
+          : '';
+        const inviteNote = member.invite_pending
+          ? '<p><span class="team-status-pill is-working">Menunggu karyawan memasukkan kode undangan di email</span></p>'
+          : '';
         const form = buttons ? '<form data-action="team_decide"><input type="hidden" name="id" value="' + esc(member.id) + '"><div class="team-actions">' + buttons + '</div></form>' : "";
         const permissions = member.status === 'approved' ? `<form class="team-permissions" data-action="team_permissions">
           <input type="hidden" name="id" value="${esc(member.id)}"><fieldset><legend>Hak akses karyawan</legend>
@@ -151,7 +160,7 @@
           <label><input type="checkbox" name="can_assess" value="1"${Number(member.can_assess) === 1 ? ' checked' : ''}> Isi penilaian usaha</label>
           </fieldset><button class="btn" type="submit">Simpan izin</button>
           <p class="team-save-status" data-save-status role="status"></p></form>` : '';
-        return '<article class="team-card"><h3>' + esc(member.name) + '</h3><p>' + esc(member.email) + ' · ' + esc(labels[member.status]) + '</p>' + permissions + form + '</article>';
+        return '<article class="team-card"><h3>' + esc(member.name) + '</h3><p>' + esc(member.email) + ' · ' + esc(labels[member.status]) + '</p>' + inviteNote + permissions + '<div class="team-actions">' + resendForm + form + '</div></article>';
       }).join('') || '<p class="team-card team-empty">Belum ada anggota atau permintaan bergabung.</p>';
     }
 
@@ -200,7 +209,15 @@
           content.innerHTML = adminPage(await request('team_admin_state'));
           filterAdminRows();
         }
-        else if (data.owner) content.innerHTML = ownerPage(data);
+        else if (data.owner) {
+          content.innerHTML = ownerPage(data);
+          const pendingCount = data.members.filter(m => m.status === 'pending').length + data.reports.filter(r => r.status === 'new').length;
+          const teamNav = document.querySelector('.sidebar a[href="#team"]');
+          if (teamNav) {
+            teamNav.querySelector('.nav-badge')?.remove();
+            if (pendingCount > 0) teamNav.insertAdjacentHTML('beforeend', `<span class="nav-badge" title="${pendingCount} hal perlu ditinjau">${pendingCount}</span>`);
+          }
+        }
         else if (data.member) content.innerHTML = memberPage(data);
         else location.hash = 'login/karyawan';
       } finally {
@@ -208,23 +225,131 @@
       }
     }
     function adminPage(data) {
-      const sections = {ringkasan:'Ringkasan', umkm:'UMKM', karyawan:'Karyawan', admin:'Akses admin', aktivitas:'Aktivitas'};
+      const sections = {
+        ringkasan: 'Ringkasan',
+        umkm: 'UMKM',
+        karyawan: 'Karyawan',
+        otomasi: 'Pengingat n8n',
+        aktivitas: 'Aktivitas',
+        admin: 'Akses admin'
+      };
       const current = Object.hasOwn(sections, detail) ? detail : 'ringkasan';
       const navigation = Object.entries(sections).map(([key, label]) =>
         `<a href="#team/admin/${key}"${key === current ? ' aria-current="page"' : ''}>${label}</a>`).join('');
       const page = '<nav class="team-tabs" aria-label="Bagian panel admin">' + navigation + '</nav>';
 
+      const fmtNum = (v) => v === null || v === undefined ? '—' : Number(v).toLocaleString('id-ID', { maximumFractionDigits: 1 });
+      const catMap = {
+        SANGAT_SEHAT: ['Sangat Sehat', 'good', '#143c32'],
+        SEHAT: ['Sehat', 'watch', '#5f8f4f'],
+        CUKUP_SEHAT: ['Cukup Sehat', 'attention', '#d97706'],
+        KURANG_SEHAT: ['Kurang Sehat', 'urgent', '#b91c1c']
+      };
+      const catBadge = (cat) => cat && catMap[cat]
+        ? `<span class="badge ${catMap[cat][1]}">${catMap[cat][0]}</span>`
+        : '<span class="muted">Belum dinilai</span>';
+      const days = ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
+      const deliveryLabels = { sent: ['Terkirim', 'approved'], claimed: ['Sedang dikirim', 'working'], unconfirmed: ['Belum terkonfirmasi', 'new'] };
+
+      const health = data.health || { total_assessments: 0, avg_score: null, categories: {}, by_sector: [], reports_open: 0, reports_closed: 0 };
+      const sus = data.sus || { count: 0, avg: null };
+      const rem = data.reminders || { active_schedules: 0, sent_total: 0, schedules: [], deliveries: [] };
+
       if (current === 'ringkasan') {
-        return page + `<div class="team-metrics admin-metrics">
-          ${[['Akun pemilik',data.counts.businesses,'umkm'],['Karyawan aktif',data.counts.active_members,'karyawan'],
-             ['Menunggu persetujuan pemilik',data.counts.pending_members,'karyawan'],['Akun admin',data.admins.length,'admin']]
-            .map(([label,count,key]) => `<a class="team-card team-metric" href="#team/admin/${key}"><span>${label}</span><strong>${esc(count)}</strong></a>`).join('')}
-        </div>`;
+        const totalEval = Number(health.total_assessments || 0);
+        const catRows = Object.entries(catMap).map(([code, [label, , color]]) => {
+          const n = Number(health.categories?.[code] || 0);
+          const pct = totalEval ? Math.round((n / totalEval) * 100) : 0;
+          return `<div class="admin-dist-row">
+            <div class="flex-between"><span>${label}</span><strong>${n} evaluasi (${pct}%)</strong></div>
+            <div class="bar-track"><span style="width:${pct}%;background:${color}"></span></div>
+          </div>`;
+        }).join('');
+        const sectorRows = (health.by_sector || []).map(s =>
+          `<tr><th scope="row">${esc(s.sector)}</th><td>${esc(s.umkm)}</td><td>${esc(s.evaluasi)}</td><td><strong>${fmtNum(s.rata)}</strong> / 30</td></tr>`
+        ).join('');
+
+        return page + `
+          <div class="team-metrics admin-metrics">
+            <a class="team-card team-metric" href="#team/admin/umkm">
+              <span>UMKM terdaftar</span><strong>${esc(data.counts.businesses)}</strong>
+              <small>${esc(data.admins.length)} akun pengelola admin</small>
+            </a>
+            <a class="team-card team-metric" href="#team/admin/umkm">
+              <span>Total evaluasi usaha</span><strong>${esc(totalEval)}</strong>
+              <small>Rata-rata skor: ${health.avg_score !== null ? fmtNum(health.avg_score) + ' / 30' : 'Belum ada'}</small>
+            </a>
+            <a class="team-card team-metric" href="#team/admin/karyawan">
+              <span>Karyawan aktif</span><strong>${esc(data.counts.active_members)}</strong>
+              <small>${esc(data.counts.pending_members)} menunggu persetujuan</small>
+            </a>
+            <a class="team-card team-metric" href="#team/admin/otomasi">
+              <span>Pengingat n8n terkirim</span><strong>${esc(rem.sent_total)}</strong>
+              <small>${esc(rem.active_schedules)} jadwal mingguan aktif</small>
+            </a>
+            <a class="team-card team-metric" href="#sus">
+              <span>Responden Uji SUS</span><strong>${esc(sus.count)}</strong>
+              <small>${sus.avg !== null ? 'Rata-rata ' + fmtNum(sus.avg) + ' / 100' : 'Buka halaman SUS ↗'}</small>
+            </a>
+            <div class="team-card team-metric">
+              <span>Laporan operasional</span><strong>${esc(Number(health.reports_open) + Number(health.reports_closed))}</strong>
+              <small>${esc(health.reports_open)} terbuka · ${esc(health.reports_closed)} selesai</small>
+            </div>
+          </div>
+
+          <div class="two-grid admin-overview-grid">
+            <section class="team-card">
+              <div class="panel-heading">
+                <div>
+                  <h2>Sebaran kesehatan evaluasi UMKM</h2>
+                  <p>Rekap seluruh hasil penilaian yang tersimpan di sistem.</p>
+                </div>
+              </div>
+              <div class="admin-dist">${catRows}</div>
+              <div class="team-actions admin-export-bar">
+                <a class="btn secondary" href="api.php?action=team_admin_export&type=umkm">Unduh CSV Rekap UMKM</a>
+                <a class="btn secondary" href="api.php?action=team_admin_export&type=sus">Unduh CSV Hasil SUS</a>
+              </div>
+            </section>
+
+            <section class="team-card">
+              <div class="panel-heading">
+                <div>
+                  <h2>Rata-rata skor per sektor</h2>
+                  <p>Agregasi UMKM yang telah memiliki evaluasi tersimpan.</p>
+                </div>
+              </div>
+              ${sectorRows
+                ? `<div class="table-scroll"><table><thead><tr><th>Sektor</th><th>UMKM</th><th>Evaluasi</th><th>Rata-rata</th></tr></thead><tbody>${sectorRows}</tbody></table></div>`
+                : '<p class="muted">Belum ada evaluasi UMKM yang tersimpan.</p>'}
+            </section>
+          </div>`;
       }
+
       if (current === 'umkm') {
-        return page + adminTable('Akun pemilik dan UMKM', ['Usaha','Pemilik','Email','Kota'], data.businesses.map(b =>
-          `<tr data-admin-row><th scope="row">${esc(b.business_name)}</th><td>${esc(b.owner_name)}</td><td>${esc(b.email)}</td><td>${esc(b.city)}</td></tr>`), true);
+        const exportBtn = `<a class="btn secondary" href="api.php?action=team_admin_export&type=umkm">Unduh CSV Rekap UMKM</a>`;
+        return page + adminTable(
+          'Akun pemilik dan kesehatan UMKM',
+          ['Usaha & sektor', 'Pemilik', 'Kota', 'Evaluasi', 'Rata-rata', 'Skor terakhir'],
+          data.businesses.map(b => {
+            const idUmkm = 'UMKM' + String(b.id).padStart(3, '0');
+            const latest = b.latest_score !== null && b.latest_score !== undefined
+              ? `<strong>${esc(b.latest_score)}</strong>/30 ${catBadge(b.latest_category)}`
+              : catBadge(null);
+            return `<tr data-admin-row>
+              <th scope="row">${esc(b.business_name)}<small>${esc(idUmkm)} · ${esc(b.sector || '—')}</small></th>
+              <td>${esc(b.owner_name)}<small>${esc(b.email)}</small></td>
+              <td>${esc(b.city)}</td>
+              <td>${esc(b.assessment_count ?? 0)}x</td>
+              <td>${b.avg_score !== null && b.avg_score !== undefined ? fmtNum(b.avg_score) + ' / 30' : '—'}</td>
+              <td>${latest}</td>
+            </tr>`;
+          }),
+          true,
+          exportBtn
+        );
       }
+
       if (current === 'karyawan') {
         return page + adminTable('Akun karyawan', ['Nama','UMKM','Status','Tindakan'], data.members.map(member => {
           const revoke = member.status === 'approved' ? `<form data-action="team_admin_revoke" data-confirm="Cabut akses login karyawan ini?">
@@ -232,6 +357,81 @@
           return `<tr data-admin-row><th scope="row">${esc(member.name)}<small>${esc(member.email)}</small></th><td>${esc(member.business_name)}</td><td>${reportStatus(member.status)}</td><td>${revoke}</td></tr>`;
         }), true);
       }
+
+      if (current === 'otomasi') {
+        const schedRows = (rem.schedules || []).map(r => {
+          const dayName = days[(Number(r.weekday) || 1) - 1] || '—';
+          const active = Number(r.enabled) === 1;
+          return `<tr>
+            <th scope="row">${esc(r.business_name)}<small>${esc(r.owner_name)}</small></th>
+            <td>Setiap ${esc(dayName)} pukul ${esc(r.send_time)} WIB</td>
+            <td><span class="team-status-pill ${active ? 'is-approved' : ''}">${active ? 'Aktif' : 'Nonaktif'}</span></td>
+          </tr>`;
+        });
+        const delivRows = (rem.deliveries || []).map(d => {
+          const info = deliveryLabels[d.status] || [d.status, 'new'];
+          return `<tr>
+            <td>${esc(d.scheduled_at)} WIB</td>
+            <th scope="row">${esc(d.business_name)}<small>${esc(d.owner_name)}</small></th>
+            <td><span class="team-status-pill is-${info[1]}">${esc(info[0])}</span></td>
+          </tr>`;
+        });
+        const sampleSched = (rem.schedules || []).find(r => Number(r.enabled) === 1) || (rem.schedules || [])[0];
+        const defaultDay = Number(sampleSched?.weekday ?? 5);
+        const defaultTime = esc((sampleSched?.send_time ?? '09:00').slice(0, 5));
+        const defaultEnabled = sampleSched ? Number(sampleSched.enabled) === 1 : true;
+        const dayOptions = days.map((day, idx) =>
+          `<option value="${idx + 1}"${idx + 1 === defaultDay ? ' selected' : ''}>${day}</option>`
+        ).join('');
+
+        return page + `
+          <div class="two-grid admin-overview-grid">
+            <section class="team-card admin-broadcast">
+              <div class="panel-heading">
+                <div>
+                  <h2>Atur jadwal pengingat mingguan (seluruh UMKM)</h2>
+                  <p>Tetapkan hari dan jam pengiriman email pengingat otomatis n8n (WIB) untuk seluruh ${esc(data.counts.businesses)} UMKM terdaftar sekaligus.</p>
+                </div>
+              </div>
+              <form data-action="team_admin_reminder_schedule" data-confirm="Terapkan jadwal pengingat mingguan ini ke seluruh UMKM terdaftar?">
+                <label>Pengingat mingguan
+                  <select name="enabled">
+                    <option value="1"${defaultEnabled ? ' selected' : ''}>Aktif</option>
+                    <option value="0"${defaultEnabled ? '' : ' selected'}>Nonaktif</option>
+                  </select>
+                </label>
+                <label>Hari<select name="weekday">${dayOptions}</select></label>
+                <label>Jam (WIB)<input type="time" name="send_time" value="${defaultTime}" required></label>
+                <div class="team-actions">
+                  <button class="btn" type="submit"${Number(data.counts.businesses) === 0 ? ' disabled' : ''}>Terapkan jadwal ke semua UMKM</button>
+                </div>
+                <p class="team-save-status" data-save-status role="status"></p>
+              </form>
+            </section>
+
+            <section class="team-card admin-broadcast">
+              <div class="panel-heading">
+                <div>
+                  <h2>Kirim pengingat sekarang (Gmail)</h2>
+                  <p>Jalankan pengiriman email pengingat penilaian usaha lewat workflow Gmail n8n secara langsung kepada seluruh pemilik UMKM terdaftar (${esc(data.counts.businesses)} UMKM).</p>
+                </div>
+              </div>
+              <form data-action="team_admin_reminder_broadcast" data-confirm="Kirim email pengingat penilaian usaha ke seluruh UMKM terdaftar sekarang?">
+                <label class="admin-check">
+                  <input type="checkbox" name="include_members" value="1">
+                  <span>Sertakan juga karyawan aktif yang memiliki izin penilaian atau laporan</span>
+                </label>
+                <div class="team-actions">
+                  <button class="btn" type="submit"${Number(data.counts.businesses) === 0 ? ' disabled' : ''}>Kirim pengingat ke semua UMKM</button>
+                </div>
+                <p class="team-save-status" data-save-status role="status"></p>
+              </form>
+            </section>
+          </div>` +
+          adminTable('Jadwal pengingat mingguan UMKM', ['UMKM', 'Jadwal pengiriman', 'Status'], schedRows) +
+          adminTable('Log pengiriman pengingat otomatis n8n (Schedule Trigger)', ['Slot jadwal (WIB)', 'UMKM', 'Status pengiriman'], delivRows);
+      }
+
       if (current === 'aktivitas') {
         return page + adminTable('Riwayat tindakan pada karyawan', ['Waktu (WIB)','Admin','Tindakan','Karyawan'], data.activity.map(entry =>
           `<tr><td>${esc(entry.created_at)}</td><td>${esc(entry.owner_name)}</td><td>${esc(entry.action)}</td><td>${esc(entry.name)}</td></tr>`));
@@ -248,10 +448,11 @@
         }));
     }
 
-    function adminTable(title, columns, rows, searchable = false) {
+    function adminTable(title, columns, rows, searchable = false, actionHtml = '') {
       const search = searchable ? `<label>Cari dalam 200 akun terbaru<input data-admin-search type="search" value="${esc(adminSearch)}"></label>` : '';
-      const table = rows.length ? `<div class="table-scroll"><table><thead><tr>${columns.map(label => `<th scope="col">${label}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>` : '<p>Belum ada data.</p>';
-      return `<section class="team-card admin-table"><div class="panel-heading"><h2>${title}</h2>${search}</div>${table}
+      const tools = (search || actionHtml) ? `<div class="team-actions admin-table-tools">${search}${actionHtml}</div>` : '';
+      const table = rows.length ? `<div class="table-scroll"><table><thead><tr>${columns.map(label => `<th scope="col">${label}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>` : '<p class="muted">Belum ada data tercatat.</p>';
+      return `<section class="team-card admin-table"><div class="panel-heading"><h2>${title}</h2>${tools}</div>${table}
         <p data-admin-empty role="status" hidden>Tidak ada hasil yang cocok.</p></section>`;
     }
 
@@ -282,12 +483,24 @@
         const controls = [...form.elements].filter(control => !control.disabled);
         controls.forEach(control => control.disabled = true);
         form.setAttribute('aria-busy', 'true');
-        button.textContent = 'Menyimpan…';
+        button.textContent = form.dataset.action === 'team_admin_reminder_broadcast' ? 'Mengirim ke seluruh UMKM…' : 'Menyimpan…';
         saveStatus.classList.remove('is-error');
         saveStatus.textContent = '';
         try {
-          await request(form.dataset.action, fields, csrf);
-          if (form.dataset.action === 'team_permissions') {
+          const res = await request(form.dataset.action, fields, csrf);
+          if (form.dataset.action === 'team_admin_reminder_broadcast') {
+            const msg = res.failed > 0
+              ? `Pengingat Gmail terkirim ke ${res.sent} dari ${res.total} penerima (${res.failed} belum terkonfirmasi).`
+              : `Pengingat Gmail berhasil dikirim ke seluruh ${res.sent} penerima terdaftar.`;
+            await render();
+            showMessage(msg);
+          } else if (form.dataset.action === 'team_admin_reminder_schedule') {
+            const msg = fields.enabled === '1'
+              ? `Jadwal pengingat mingguan (setiap ${day} pukul ${fields.send_time} WIB) diterapkan ke ${res.updated} UMKM.`
+              : `Pengingat mingguan dinonaktifkan untuk ${res.updated} UMKM.`;
+            await render();
+            showMessage(msg);
+          } else if (form.dataset.action === 'team_permissions') {
             saveStatus.textContent = 'Izin karyawan berhasil disimpan.';
           } else {
             saveStatus.textContent = fields.enabled === '1'
@@ -309,12 +522,20 @@
       buttons.forEach(button => button.disabled = true);
       showMessage(sendReminder ? 'Mengirim pengingat…' : 'Menyimpan…');
       try {
-        await request(form.dataset.action, fields, csrf);
+        const res = await request(form.dataset.action, fields, csrf);
         if (sendReminder) {
           showMessage('Pengingat dikirim ke email akunmu.');
         } else {
           await render();
-          showMessage(form.dataset.action === 'team_report' ? 'Laporan berhasil dikirim.' : 'Perubahan berhasil disimpan.');
+          let okMsg = 'Perubahan berhasil disimpan.';
+          if (form.dataset.action === 'team_report') okMsg = 'Laporan berhasil dikirim.';
+          else if (form.dataset.action === 'team_resend_invite') okMsg = 'Kode undangan baru berhasil dikirim ke email karyawan.';
+          else if (form.dataset.action === 'team_decide' && fields.status === 'approved') {
+            okMsg = res.invite_sent
+              ? 'Karyawan disetujui & kode undangan berhasil dikirim ke Gmail karyawan.'
+              : 'Karyawan disetujui. Kode undangan dibuat (cek koneksi n8n bila email belum masuk, lalu klik Kirim ulang kode undangan).';
+          }
+          showMessage(okMsg);
         }
       } catch (error) {
         showMessage(error.message, true);

@@ -1,0 +1,74 @@
+{
+  "id": "nadiReminderWib01",
+  "name": "NadiUMKM - Pengingat Laporan Terjadwal",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 * * * * *"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c78c5bea-bd17-47ae-84b9-9f5ca503a03f",
+      "name": "Cek setiap menit WIB"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal/NadiUMKM-v2/reminder-scheduler.php",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"dispatch\":true}",
+        "options": {
+          "timeout": 85000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ],
+      "id": "19622a42-95c2-4f41-9959-792b5547aeab",
+      "name": "Jalankan pengingat yang jatuh tempo"
+    }
+  ],
+  "connections": {
+    "Cek setiap menit WIB": {
+      "main": [
+        [
+          {
+            "node": "Jalankan pengingat yang jatuh tempo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "Asia/Jakarta",
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": false
+  }
+}

@@ -33,3 +33,96 @@
 @media(max-width:650px){.password-pair{grid-template-columns:1fr;gap:0}}
 
 .employee-wizard{width:min(100% - 2rem,1140px);margin:2rem auto 4rem}.employee-wizard > .back-link{display:inline-block;margin-bottom:1.25rem}.employee-wizard .page-heading{margin-bottom:1.5rem}
+
+.forgot-row{display:flex;justify-content:flex-end;margin:-6px 0 14px;font-size:14px}
+.invite-login-box{margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#f4f7f0}
+.invite-login-box .field{margin-bottom:6px}
+.invite-login-box p{margin:0}
+.invite-login-box.is-required{border-color:var(--green);background:#ebf4e4;box-shadow:0 0 0 2px #257b5c22}
+@media screen{:root[data-theme="dark"] .invite-login-box{background:#16241f;border-color:#294036}:root[data-theme="dark"] .invite-login-box.is-required{background:#1b3329;border-color:var(--green)}}
+/* Peringatan interaktif kondisi UMKM tidak sehat (merah) */
+body,.topbar,.sidebar,.panel{transition:background-color .35s ease,border-color .35s ease}
+.health-alert-banner{display:flex;align-items:flex-start;gap:13px;padding:15px 18px;border-radius:14px;margin:0 0 22px;animation:alertSlideIn .28s ease}
+.health-alert-banner strong{display:block;font-size:14px;margin-bottom:4px}
+.health-alert-banner p{margin:0;font-size:12px;line-height:1.6}
+.health-alert-banner.urgent{background:#c62828;color:#fff;border:1px solid #9e1c1c;box-shadow:0 10px 26px rgba(198,40,40,.24)}
+.health-alert-banner.urgent p{color:#ffebee}
+.health-alert-banner.attention{background:#fff4db;color:#7a4a05;border:1px solid #ebd08c}
+.health-alert-banner.attention p{color:#8a560b}
+.alert-pulse{width:11px;height:11px;border-radius:50%;margin-top:5px;flex-shrink:0;background:#fff;box-shadow:0 0 0 0 rgba(255,255,255,.75);animation:healthPulse 1.5s infinite}
+.health-alert-banner.attention .alert-pulse{background:#d97706;box-shadow:0 0 0 0 rgba(217,119,6,.55)}
+@keyframes healthPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}70%{box-shadow:0 0 0 9px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+@keyframes alertSlideIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media screen{
+:root[data-health-alert="urgent"]{--paper:#fde8e6;--line:#ebb4ae;--green:#b91c1c;--forest:#7f1d1d;--mint:#ffd8d4}
+:root[data-health-alert="urgent"] body{background:#fde8e6}
+:root[data-health-alert="urgent"] .sidebar{background:#641414;color:#ffe2e0}
+:root[data-health-alert="urgent"] .sidebar .nav-item.active{background:#ffd8d4;color:#641414}
+:root[data-health-alert="urgent"] .topbar{background:rgba(255,235,233,.92);border-bottom-color:#ebb4ae}
+:root[data-health-alert="urgent"] .panel{background:#fff8f7;border-color:#ebb4ae;box-shadow:0 12px 32px rgba(185,28,28,.1)}
+:root[data-health-alert="urgent"] .questionnaire progress::-webkit-progress-value{background:#c62828}
+:root[data-health-alert="urgent"] .questionnaire progress::-moz-progress-bar{background:#c62828}
+:root[data-health-alert="urgent"] .answer.chosen{background:#fde4e1;border-color:#c62828}
+:root[data-health-alert="urgent"] .answer.chosen .answer-number{background:#b91c1c;border-color:#b91c1c;color:#fff}
+:root[data-health-alert="urgent"] .factor-nav button.selected{background:#fbd9d5;color:#7f1d1d}
+:root[data-health-alert="urgent"] .factor-nav button.selected>span{background:#b91c1c;color:#fff}
+:root[data-health-alert="urgent"] .assessment-guide .soft-note{background:#fce2df;color:#7f2525}
+:root[data-health-alert="urgent"] .btn:not(.secondary){background:#b91c1c;border-color:#991b1b}
+:root[data-health-alert="urgent"] .btn:not(.secondary):hover:not(:disabled){background:#991b1b}
+:root[data-theme="dark"][data-health-alert="urgent"]{--paper:#1f0b0b;--white:#2a1111;--line:#682727;--green:#f87171;--forest:#991b1b;--mint:#fecaca;--ink:#ffeded;--muted:#dca8a8}
+:root[data-theme="dark"][data-health-alert="urgent"] body{background:#1f0b0b;color:#ffeded}
+:root[data-theme="dark"][data-health-alert="urgent"] .sidebar{background:#150606;border-right-color:#4e1919}
+:root[data-theme="dark"][data-health-alert="urgent"] .topbar{background:rgba(36,12,12,.92);border-bottom-color:#682727}
+:root[data-theme="dark"][data-health-alert="urgent"] .panel{background:#2a1111;border-color:#682727;box-shadow:0 14px 36px rgba(0,0,0,.45)}
+:root[data-theme="dark"][data-health-alert="urgent"] .answer{background:#311414;border-color:#682727}
+:root[data-theme="dark"][data-health-alert="urgent"] .answer.chosen{background:#471818;border-color:#f87171}
+:root[data-theme="dark"][data-health-alert="urgent"] .answer.chosen .answer-number{background:#ef4444;border-color:#ef4444;color:#fff}
+:root[data-theme="dark"][data-health-alert="urgent"] .assessment-guide .soft-note{background:#351515;color:#f5c2c2}
+:root[data-theme="dark"] .health-alert-banner.attention{background:#34260e;border-color:#6e4e18;color:#fbd38d}
+:root[data-theme="dark"] .health-alert-banner.attention p{color:#f6c475}
+}
+.nav-badge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;display:inline-grid;place-items:center;border-radius:99px;background:#f3c969;color:#143c32;font-size:11px;font-weight:800}
+.nav-item.active .nav-badge{background:var(--forest);color:var(--mint)}
+.task-pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:-6px}
+.task-pill{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:99px;background:#eef4ea;border:1px solid #cfe0c7;color:var(--forest);font-size:12px;font-weight:700;transition:background .15s}
+.task-pill:hover{background:#e2eedb}
+.task-pill.warn{background:#fff5da;border-color:#ebd494;color:#6e4b08}
+.task-pill.warn:hover{background:#fcecc0}
+.radar-point{cursor:pointer}.radar-point:hover circle:last-child{r:6;fill:var(--orange)}
+.topbar-actions{display:flex;align-items:center;gap:12px}
+.avatar.has-photo{padding:0;overflow:hidden;background:var(--white);border:1.5px solid var(--line)}
+.avatar.has-photo img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* Uji kebergunaan SUS */
+.sus-standalone{max-width:880px;margin:0 auto;padding:24px 20px 60px}
+.sus-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px;flex-wrap:wrap}
+.sus-top-actions{display:flex;align-items:center;gap:14px}
+.sus-panel{margin-bottom:23px}
+.sus-who{margin-bottom:6px}
+.sus-list{list-style:none;margin:8px 0 22px;padding:0}
+.sus-item{padding:16px 14px;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;background:var(--white)}
+.sus-item.is-missing{border-color:#c73e3e;background:#fff3f1}
+.sus-text{display:flex;gap:12px;align-items:flex-start;margin:0 0 12px;font-size:14px;font-weight:600}
+.sus-no{flex:0 0 26px;height:26px;display:grid;place-items:center;border-radius:50%;background:#e8eddf;color:var(--forest);font-size:12px;font-weight:800}
+.sus-scale{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.sus-end{font-size:11px;color:var(--muted);min-width:80px;text-align:center}
+.sus-choice{position:relative;cursor:pointer}
+.sus-choice input{position:absolute;opacity:0;width:1px;height:1px}
+.sus-choice span{display:grid;place-items:center;width:42px;height:42px;border:1.5px solid #cfd9cb;border-radius:50%;font-weight:700;background:var(--white);transition:background .15s,border-color .15s}
+.sus-choice:hover span{border-color:var(--green)}
+.sus-choice input:checked+span{background:var(--forest);border-color:var(--forest);color:#fff}
+.sus-choice input:focus-visible+span{outline:3px solid #b9803a;outline-offset:2px}
+.sus-panel textarea{width:100%;border:1px solid #d8e0d6;border-radius:9px;padding:11px 13px;font:inherit;font-size:13px;background:var(--white);color:var(--ink);resize:vertical}
+.sus-thanks{text-align:center;padding:40px 20px}
+.sus-thanks .icon-box{margin-bottom:14px}
+.sus-thanks .btn{margin-top:12px}
+.sus-notes{padding-left:18px;font-size:13px}
+@media(max-width:650px){.sus-end{display:none}.sus-choice span{width:46px;height:46px}}
+@media screen{
+:root[data-theme="dark"] .sus-item{background:#172620;border-color:#294036}
+:root[data-theme="dark"] .sus-item.is-missing{background:#311818;border-color:#c25b5b}
+:root[data-theme="dark"] .sus-no{background:#21372e;color:var(--mint)}
+:root[data-theme="dark"] .sus-choice span{background:#0f1916;border-color:#33503f;color:var(--ink)}
+:root[data-theme="dark"] .sus-choice input:checked+span{background:var(--green);border-color:var(--green);color:#0b1c16}
+:root[data-theme="dark"] .sus-panel textarea{background:#0f1916;border-color:#2b4238;color:var(--ink)}
+}

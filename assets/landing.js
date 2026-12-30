@@ -61,6 +61,7 @@ landing = function () {
           </nav>
 
           <div class="nl-nav-actions">
+            ${typeof themeToggleMarkup === "function" ? themeToggleMarkup("nl-theme-toggle") : ""}
             ${
               signedIn
                 ? `<a class="nl-button nl-button-small" href="#dashboard">
@@ -371,7 +372,7 @@ landing = function () {
           ${brand()}
           <p>Evaluasi mandiri untuk pengelolaan usaha yang lebih terarah.</p>
         </div>
-        <p>Proyek pembelajaran · NadiUMKM</p>
+        <p>Proyek pembelajaran · NadiUMKM · <a class="nl-text-link" href="#sus">Beri penilaian kemudahan (SUS)</a></p>
       </footer>
     </div>
   `;

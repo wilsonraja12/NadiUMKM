@@ -1,0 +1,70 @@
+# NadiUMKM - layanan pendukung (n8n + database opsional)
+#
+# Cara pakai:
+#   1. Salin .env.example menjadi .env, lalu isi nilainya (jangan unggah .env ke Git).
+#   2. Jalankan n8n saja:            docker compose up -d
+#   3. Jalankan n8n + database MySQL: docker compose --profile db up -d
+#   4. Lihat log / status:           docker compose logs -f n8n  |  docker compose ps
+#   5. Hentikan:                     docker compose down
+#
+# Catatan: aplikasi web (PHP) tetap berjalan di XAMPP / InfinityFree.
+
+name: nadiumkm
+
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:${N8N_VERSION:-latest}
+    container_name: n8n-uts
+    restart: unless-stopped
+    ports:
+      # Hanya bisa dibuka dari komputer ini (127.0.0.1), tidak dari jaringan.
+      - "127.0.0.1:${N8N_PORT:-5678}:5678"
+    environment:
+      TZ: ${TZ:-Asia/Jakarta}
+      GENERIC_TIMEZONE: ${TZ:-Asia/Jakarta}
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Isi N8N_ENCRYPTION_KEY di file .env}
+    volumes:
+      # Volume yang sama dengan container n8n-uts yang sudah berjalan,
+      # sehingga workflow dan kredensial lama tetap terbaca.
+      - n8n_data:/home/node/.n8n
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5678/healthz || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+
+  # Database MySQL opsional untuk percobaan (profil "db").
+  # Berjalan di port 3307 agar tidak bentrok dengan MySQL milik XAMPP (3306).
+  db:
+    image: mariadb:11
+    profiles: ["db"]
+    container_name: nadiumkm-db
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${DB_PORT:-3307}:3306"
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-nadiumkm_v2}
+      MARIADB_USER: ${DB_USER:-nadiumkm}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Isi DB_PASSWORD di file .env}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Isi DB_ROOT_PASSWORD di file .env}
+      TZ: ${TZ:-Asia/Jakarta}
+    volumes:
+      - db_data:/var/lib/mysql
+      # Skrip berikut dijalankan otomatis saat database pertama kali dibuat.
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/team.sql:/docker-entrypoint-initdb.d/02-team.sql:ro
+      - ./database/reminder-deliveries.sql:/docker-entrypoint-initdb.d/03-reminder.sql:ro
+      - ./database/sus.sql:/docker-entrypoint-initdb.d/04-sus.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  n8n_data:
+    # "external" = memakai volume n8n_data yang sudah ada (jangan dibuat ulang).
+    external: true
+  db_data:

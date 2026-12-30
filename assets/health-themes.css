@@ -1,0 +1,447 @@
+/* ==========================================================================
+   Tema Warna Interaktif 4 Kategori Kesehatan UMKM
+   - urgent    (6–12)  : Merah  — Kurang Sehat / Tidak Sehat
+   - attention (13–18) : Kuning — Cukup Sehat
+   - watch     (19–24) : Biru   — Sehat
+   - good      (25–30) : Hijau  — Sangat Sehat
+   Dimuat paling akhir agar menimpa style.css & theme.css secara presisi.
+   ========================================================================== */
+
+/* Lencana 4 warna konsisten di seluruh tabel & halaman (termasuk Riwayat & Panduan) */
+.badge.good,
+.ng-category--good {
+  background: #dcfce7;
+  color: #15803d;
+}
+.badge.watch,
+.ng-category--watch {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+.badge.attention,
+.ng-category--attention {
+  background: #fef3c7;
+  color: #a16207;
+}
+.badge.urgent,
+.ng-category--urgent {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* Banner status kesehatan interaktif */
+.health-alert-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 16px 20px;
+  border-radius: 15px;
+  margin: 0 0 22px;
+  animation: alertSlideIn 0.28s ease;
+}
+.health-alert-banner strong {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+.health-alert-banner p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.health-alert-banner.urgent {
+  background: #dc2626;
+  color: #ffffff;
+  border: 1px solid #991b1b;
+  box-shadow: 0 12px 28px rgba(220, 38, 38, 0.28);
+}
+.health-alert-banner.urgent p { color: #fee2e2; }
+.health-alert-banner.urgent .alert-pulse { background: #ffffff; }
+
+.health-alert-banner.attention {
+  background: #d97706;
+  color: #ffffff;
+  border: 1px solid #b45309;
+  box-shadow: 0 10px 26px rgba(217, 119, 6, 0.24);
+}
+.health-alert-banner.attention p { color: #fef3c7; }
+.health-alert-banner.attention .alert-pulse { background: #ffffff; }
+
+.health-alert-banner.watch {
+  background: #2563eb;
+  color: #ffffff;
+  border: 1px solid #1d4ed8;
+  box-shadow: 0 10px 26px rgba(37, 99, 235, 0.24);
+}
+.health-alert-banner.watch p { color: #dbeafe; }
+.health-alert-banner.watch .alert-pulse { background: #ffffff; }
+
+.health-alert-banner.good {
+  background: #16a34a;
+  color: #ffffff;
+  border: 1px solid #15803d;
+  box-shadow: 0 10px 26px rgba(22, 163, 74, 0.24);
+}
+.health-alert-banner.good p { color: #dcfce7; }
+.health-alert-banner.good .alert-pulse { background: #ffffff; }
+
+@media screen {
+  :root[data-theme="dark"] .badge.good,
+  :root[data-theme="dark"] .ng-category--good { background: #14532d; color: #86efac; }
+  :root[data-theme="dark"] .badge.watch,
+  :root[data-theme="dark"] .ng-category--watch { background: #1e3a8a; color: #93c5fd; }
+  :root[data-theme="dark"] .badge.attention,
+  :root[data-theme="dark"] .ng-category--attention { background: #713f12; color: #fde047; }
+  :root[data-theme="dark"] .badge.urgent,
+  :root[data-theme="dark"] .ng-category--urgent { background: #7f1d1d; color: #fca5a5; }
+
+  /* Transisi halus seluruh komponen saat kategori kesehatan berubah */
+  body, .sidebar, .topbar, .panel, .result-banner, .answer, .btn, .bar-track span, .radar-area, .radar-dot {
+    transition: background-color 0.35s ease, border-color 0.35s ease, color 0.3s ease, fill 0.35s ease, stroke 0.35s ease;
+  }
+
+  /* ========================================================================
+     1. MERAH — KURANG SEHAT / TIDAK SEHAT (6–12)
+     ======================================================================== */
+  :root[data-health-alert="urgent"] {
+    --paper: #fee2e2;
+    --white: #fff5f5;
+    --ink: #450a0a;
+    --muted: #7f1d1d;
+    --line: #fca5a5;
+    --green: #dc2626;
+    --forest: #991b1b;
+    --mint: #fecaca;
+    --orange: #b91c1c;
+    --ha-accent: #dc2626;
+    --ha-accent-fill: rgba(220, 38, 38, 0.28);
+    --ha-grid-bg: #fee2e2;
+    --ha-grid-stroke: #f8b4b4;
+    --ha-track: #fecaca;
+    --ha-banner-bg: linear-gradient(135deg, #fecaca 0%, #fee2e2 100%);
+    --ha-banner-border: #f87171;
+    --ha-sidebar: #7f1d1d;
+    --ha-sidebar-text: #fee2e2;
+    --ha-topbar: rgba(254, 226, 226, 0.94);
+    --ha-soft: #fde8e8;
+    --ha-chosen: #fecaca;
+  }
+
+  /* ========================================================================
+     2. KUNING — CUKUP SEHAT (13–18)
+     ======================================================================== */
+  :root[data-health-alert="attention"] {
+    --paper: #fef9c3;
+    --white: #fefce8;
+    --ink: #422006;
+    --muted: #854d0e;
+    --line: #fde047;
+    --green: #d97706;
+    --forest: #a16207;
+    --mint: #fef08a;
+    --orange: #b45309;
+    --ha-accent: #d97706;
+    --ha-accent-fill: rgba(217, 119, 6, 0.26);
+    --ha-grid-bg: #fef9c3;
+    --ha-grid-stroke: #fcd34d;
+    --ha-track: #fde68a;
+    --ha-banner-bg: linear-gradient(135deg, #fde68a 0%, #fef9c3 100%);
+    --ha-banner-border: #f59e0b;
+    --ha-sidebar: #713f12;
+    --ha-sidebar-text: #fef9c3;
+    --ha-topbar: rgba(254, 249, 195, 0.94);
+    --ha-soft: #fef3c7;
+    --ha-chosen: #fde68a;
+  }
+
+  /* ========================================================================
+     3. BIRU — SEHAT (19–24)
+     ======================================================================== */
+  :root[data-health-alert="watch"] {
+    --paper: #dbeafe;
+    --white: #f0f7ff;
+    --ink: #172554;
+    --muted: #1e40af;
+    --line: #93c5fd;
+    --green: #2563eb;
+    --forest: #1d4ed8;
+    --mint: #bfdbfe;
+    --orange: #1d4ed8;
+    --ha-accent: #2563eb;
+    --ha-accent-fill: rgba(37, 99, 235, 0.24);
+    --ha-grid-bg: #dbeafe;
+    --ha-grid-stroke: #93c5fd;
+    --ha-track: #bfdbfe;
+    --ha-banner-bg: linear-gradient(135deg, #bfdbfe 0%, #dbeafe 100%);
+    --ha-banner-border: #60a5fa;
+    --ha-sidebar: #1e3a8a;
+    --ha-sidebar-text: #dbeafe;
+    --ha-topbar: rgba(219, 234, 254, 0.94);
+    --ha-soft: #e0f2fe;
+    --ha-chosen: #bfdbfe;
+  }
+
+  /* ========================================================================
+     4. HIJAU — SANGAT SEHAT (25–30)
+     ======================================================================== */
+  :root[data-health-alert="good"] {
+    --paper: #dcfce7;
+    --white: #f2fdf5;
+    --ink: #052e16;
+    --muted: #166534;
+    --line: #86efac;
+    --green: #16a34a;
+    --forest: #15803d;
+    --mint: #bbf7d0;
+    --orange: #15803d;
+    --ha-accent: #16a34a;
+    --ha-accent-fill: rgba(22, 163, 74, 0.25);
+    --ha-grid-bg: #dcfce7;
+    --ha-grid-stroke: #86efac;
+    --ha-track: #bbf7d0;
+    --ha-banner-bg: linear-gradient(135deg, #bbf7d0 0%, #dcfce7 100%);
+    --ha-banner-border: #4ade80;
+    --ha-sidebar: #14532d;
+    --ha-sidebar-text: #dcfce7;
+    --ha-topbar: rgba(220, 252, 231, 0.94);
+    --ha-soft: #dcfce7;
+    --ha-chosen: #bbf7d0;
+  }
+
+  /* ========================================================================
+     VERSI TEMA GELAP UNTUK KE-4 KATEGORI KESEHATAN
+     ======================================================================== */
+  :root[data-theme="dark"][data-health-alert="urgent"] {
+    --paper: #230808;
+    --white: #310d0d;
+    --ink: #fff1f1;
+    --muted: #fca5a5;
+    --line: #7f1d1d;
+    --green: #f87171;
+    --forest: #dc2626;
+    --mint: #fecaca;
+    --ha-accent: #ef4444;
+    --ha-accent-fill: rgba(239, 68, 68, 0.34);
+    --ha-grid-bg: #3b1111;
+    --ha-grid-stroke: #7f1d1d;
+    --ha-track: #521717;
+    --ha-banner-bg: linear-gradient(135deg, #450a0a 0%, #5c1313 100%);
+    --ha-banner-border: #dc2626;
+    --ha-sidebar: #180505;
+    --ha-sidebar-text: #fecaca;
+    --ha-topbar: rgba(35, 8, 8, 0.94);
+    --ha-soft: #3f1212;
+    --ha-chosen: #5c1616;
+  }
+
+  :root[data-theme="dark"][data-health-alert="attention"] {
+    --paper: #211605;
+    --white: #2e1f08;
+    --ink: #fefce8;
+    --muted: #fde047;
+    --line: #713f12;
+    --green: #facc15;
+    --forest: #d97706;
+    --mint: #fef08a;
+    --ha-accent: #f59e0b;
+    --ha-accent-fill: rgba(245, 158, 11, 0.32);
+    --ha-grid-bg: #3b280a;
+    --ha-grid-stroke: #713f12;
+    --ha-track: #4d330c;
+    --ha-banner-bg: linear-gradient(135deg, #422006 0%, #5c310a 100%);
+    --ha-banner-border: #d97706;
+    --ha-sidebar: #160e03;
+    --ha-sidebar-text: #fef08a;
+    --ha-topbar: rgba(33, 22, 5, 0.94);
+    --ha-soft: #3d290a;
+    --ha-chosen: #573a0d;
+  }
+
+  :root[data-theme="dark"][data-health-alert="watch"] {
+    --paper: #091326;
+    --white: #0f1f3d;
+    --ink: #eff6ff;
+    --muted: #93c5fd;
+    --line: #1e3a8a;
+    --green: #60a5fa;
+    --forest: #2563eb;
+    --mint: #bfdbfe;
+    --ha-accent: #3b82f6;
+    --ha-accent-fill: rgba(59, 130, 246, 0.34);
+    --ha-grid-bg: #142952;
+    --ha-grid-stroke: #1e3a8a;
+    --ha-track: #1b3466;
+    --ha-banner-bg: linear-gradient(135deg, #172554 0%, #1e3a8a 100%);
+    --ha-banner-border: #3b82f6;
+    --ha-sidebar: #060d1a;
+    --ha-sidebar-text: #bfdbfe;
+    --ha-topbar: rgba(9, 19, 38, 0.94);
+    --ha-soft: #13264a;
+    --ha-chosen: #1c3970;
+  }
+
+  :root[data-theme="dark"][data-health-alert="good"] {
+    --paper: #061c10;
+    --white: #0c2b19;
+    --ink: #f0fdf4;
+    --muted: #86efac;
+    --line: #166534;
+    --green: #4ade80;
+    --forest: #16a34a;
+    --mint: #bbf7d0;
+    --ha-accent: #22c55e;
+    --ha-accent-fill: rgba(34, 197, 94, 0.32);
+    --ha-grid-bg: #113821;
+    --ha-grid-stroke: #166534;
+    --ha-track: #144729;
+    --ha-banner-bg: linear-gradient(135deg, #052e16 0%, #14532d 100%);
+    --ha-banner-border: #22c55e;
+    --ha-sidebar: #04120a;
+    --ha-sidebar-text: #bbf7d0;
+    --ha-topbar: rgba(6, 28, 16, 0.94);
+    --ha-soft: #0f331e;
+    --ha-chosen: #164d2d;
+  }
+
+  /* ========================================================================
+     PENERAPAN PENUH KE SELURUH ELEMEN SAAT [data-health-alert] AKTIF
+     ======================================================================== */
+  :root[data-health-alert] body {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  :root[data-health-alert] .sidebar {
+    background: var(--ha-sidebar);
+    color: var(--ha-sidebar-text);
+    border-right: 1px solid var(--line);
+  }
+  :root[data-health-alert] .sidebar .brand-mark {
+    background: var(--mint);
+    color: var(--ha-sidebar);
+  }
+  :root[data-health-alert] .sidebar .nav-item.active {
+    background: var(--mint);
+    color: var(--ha-sidebar);
+    font-weight: 800;
+  }
+  :root[data-health-alert] .topbar {
+    background: var(--ha-topbar);
+    border-bottom-color: var(--line);
+  }
+  :root[data-health-alert] .panel {
+    background: var(--white);
+    border-color: var(--line);
+  }
+  :root[data-health-alert] .result-banner,
+  :root[data-health-alert] .result-banner.urgent,
+  :root[data-health-alert] .result-banner.attention,
+  :root[data-health-alert] .result-banner.watch,
+  :root[data-health-alert] .result-banner.good {
+    background: var(--ha-banner-bg);
+    border: 2px solid var(--ha-banner-border);
+    color: var(--ink);
+  }
+  :root[data-health-alert] .result-banner .eyebrow,
+  :root[data-health-alert] .result-banner .big-score {
+    color: var(--ink);
+  }
+  :root[data-health-alert] .result-banner p {
+    color: var(--muted);
+  }
+  :root[data-health-alert] .result-banner .pill {
+    background: var(--ha-accent);
+    color: #ffffff;
+  }
+
+  /* Diagram Radar SVG penuh mengikuti warna kategori */
+  :root[data-health-alert] .radar .radar-bg {
+    fill: var(--ha-grid-bg);
+    stroke: var(--ha-grid-stroke);
+  }
+  :root[data-health-alert] .radar .radar-grid {
+    stroke: var(--ha-grid-stroke);
+  }
+  :root[data-health-alert] .radar .radar-area {
+    fill: var(--ha-accent-fill);
+    stroke: var(--ha-accent);
+    stroke-width: 3;
+  }
+  :root[data-health-alert] .radar .radar-dot {
+    fill: var(--ha-accent);
+    stroke: var(--white);
+  }
+  :root[data-health-alert] .radar text {
+    fill: var(--ink);
+    font-weight: 600;
+  }
+  :root[data-health-alert] .radar text.axis {
+    fill: var(--muted);
+  }
+
+  /* Bar Rincian Penilaian, Prioritas, Delta & Progress */
+  :root[data-health-alert] .bar-track {
+    height: 9px;
+    background: var(--ha-track);
+  }
+  :root[data-health-alert] .bar-track span {
+    background: var(--ha-accent);
+  }
+  :root[data-health-alert] .delta,
+  :root[data-health-alert] .factor-value {
+    background: var(--ha-soft);
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+  :root[data-health-alert] .priority-num {
+    color: var(--ha-accent);
+  }
+  :root[data-health-alert] .questionnaire progress,
+  :root[data-health-alert] .questionnaire progress::-webkit-progress-bar {
+    background: var(--ha-track);
+  }
+  :root[data-health-alert] .questionnaire progress::-webkit-progress-value {
+    background: var(--ha-accent);
+  }
+  :root[data-health-alert] .questionnaire progress::-moz-progress-bar {
+    background: var(--ha-accent);
+  }
+
+  /* Kartu pilihan jawaban & tombol */
+  :root[data-health-alert] .answer {
+    background: var(--white);
+    border-color: var(--line);
+  }
+  :root[data-health-alert] .answer.chosen {
+    background: var(--ha-chosen);
+    border-color: var(--ha-accent);
+  }
+  :root[data-health-alert] .answer.chosen .answer-number {
+    background: var(--ha-accent);
+    border-color: var(--ha-accent);
+    color: #ffffff;
+  }
+  :root[data-health-alert] .factor-nav button.selected {
+    background: var(--ha-chosen);
+    color: var(--ink);
+  }
+  :root[data-health-alert] .factor-nav button.selected > span {
+    background: var(--ha-accent);
+    color: #ffffff;
+  }
+  :root[data-health-alert] .soft-note,
+  :root[data-health-alert] .assessment-guide .soft-note,
+  :root[data-health-alert] .notice {
+    background: var(--ha-soft);
+    border-color: var(--line);
+    color: var(--muted);
+  }
+  :root[data-health-alert] .btn:not(.secondary) {
+    background: var(--ha-accent);
+    border-color: var(--ha-accent);
+    color: #ffffff;
+  }
+  :root[data-health-alert] .btn:not(.secondary):hover:not(:disabled) {
+    filter: brightness(0.92);
+  }
+}

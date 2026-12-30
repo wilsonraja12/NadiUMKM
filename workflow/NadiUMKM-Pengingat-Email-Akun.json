@@ -1,0 +1,112 @@
+{
+  "name": "NadiUMKM - Pengingat Email Akun",
+  "nodes": [
+    {
+      "id": "8a060b35-be35-45fb-8506-2fb671a52d00",
+      "name": "Terima pengingat dari website",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        260
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "nadiumkm-pengingat-akun",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "8a060b35-be35-45fb-8506-2fb671a52d04"
+    },
+    {
+      "id": "8a060b35-be35-45fb-8506-2fb671a52d01",
+      "name": "Siapkan pengingat",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        260
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const { email, business_name: businessName, scheduled_at: scheduledAt, can_assess: canAssess, can_report: canReport } = $input.first().json.body ?? {};\nif (typeof email !== 'string' || email.length > 190 || !/^[^\\s@,;<>]+@[^\\s@,;<>]+\\.[^\\s@,;<>]+$/.test(email)) {\n  throw new Error('Alamat tujuan harus berisi satu email akun.');\n}\n\nconst name = typeof businessName === 'string' ? businessName.replace(/\\s+/g, ' ').trim().slice(0, 100) : '';\nconst greeting = name ? `Halo, tim ${name}!` : 'Halo, tim UMKM!';\nconst date = typeof scheduledAt === 'string' && /^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$/.test(scheduledAt)\n  ? new Date(scheduledAt.replace(' ', 'T') + '+07:00')\n  : null;\nconst schedule = date && Number.isFinite(date.getTime())\n  ? new Intl.DateTimeFormat('id-ID', {\n      timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long',\n      hour: '2-digit', minute: '2-digit', hourCycle: 'h23',\n    }).format(date) + ' WIB'\n  : '';\n\nlet subject = 'Pengingat penilaian usaha dari NadiUMKM';\nlet action = 'Buka Penilaian usaha di NadiUMKM. Isi penilaian berdasarkan kondisi usaha saat ini, lalu tinjau hasilnya untuk memilih satu langkah perbaikan.';\nif (canAssess === false) {\n  subject = 'Pengingat tinjauan usaha dari NadiUMKM';\n  action = canReport\n    ? 'Buka Laporan saya di NadiUMKM, lalu pilih Buat laporan dan isi laporan rutin. Catat satu hal yang berjalan baik dan satu kendala yang perlu dibahas.'\n    : 'Buka Ringkasan di NadiUMKM untuk melihat ruang kerja usahamu. Sampaikan satu hal yang perlu ditinjau kepada pemilik usaha.';\n}\n\nconst message = [\n  greeting,\n  schedule ? `Ini pengingat untuk jadwal tinjauan usaha pada ${schedule}.` : 'Saatnya meninjau kondisi usaha bersama NadiUMKM.',\n  'Apa yang berjalan baik sejak tinjauan terakhir? Apa satu hal yang paling perlu diperbaiki minggu ini?',\n  action,\n  'Sampai jumpa di NadiUMKM!',\n].join('\\n\\n');\n\nreturn [{ json: { to: email, subject, message } }];\n"
+      }
+    },
+    {
+      "id": "8a060b35-be35-45fb-8506-2fb671a52d02",
+      "name": "Kirim lewat Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        480,
+        260
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.message }}",
+        "options": {
+          "appendAttribution": false
+        }
+      }
+    },
+    {
+      "id": "8a060b35-be35-45fb-8506-2fb671a52d03",
+      "name": "Konfirmasi pengiriman",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        720,
+        260
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { sent: typeof $json.id === 'string' && $json.id.length > 0 } }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Terima pengingat dari website": {
+      "main": [
+        [
+          {
+            "node": "Siapkan pengingat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Siapkan pengingat": {
+      "main": [
+        [
+          {
+            "node": "Kirim lewat Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kirim lewat Gmail": {
+      "main": [
+        [
+          {
+            "node": "Konfirmasi pengiriman",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

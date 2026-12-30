@@ -44,8 +44,51 @@ function textField(array $b,string $key,int $max): string {
     if (!is_string($s) || trim($s)==='' || mb_strlen(trim($s))>$max) fail('Lengkapi '.$key.' dengan benar (maksimal '.$max.' karakter).');
     return trim($s);
 }
+function ensureAvatarColumn(): void {
+    static $checked = false;
+    if ($checked) return;
+    $checked = true;
+    try { db()->exec('ALTER TABLE users ADD COLUMN avatar_data MEDIUMTEXT NULL'); } catch (PDOException) {}
+}
+function validateAvatarData(mixed $raw): ?string {
+    if ($raw === null || $raw === '') return null;
+    if (!is_string($raw) || strlen($raw) > 52000) fail('Ukuran foto terlalu besar. Gunakan gambar yang lebih ringkas.');
+    if (!preg_match('/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+\/]+=*)$/D', $raw, $m)) {
+        fail('Format foto harus JPG, PNG, atau WebP.');
+    }
+    $bin = base64_decode($m[2], true);
+    if ($bin === false || strlen($bin) < 32 || strlen($bin) > 38000) {
+        fail('Data foto tidak valid atau melebihi batas ukuran.');
+    }
+    if (!function_exists('getimagesizefromstring')) fail('Server belum mendukung pemeriksaan gambar.', 503);
+    $info = @getimagesizefromstring($bin);
+    $allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!$info || $info[0] < 16 || $info[1] < 16 || $info[0] > 512 || $info[1] > 512 || !in_array($info['mime'] ?? '', $allowed, true)) {
+        fail('Foto profil harus berupa gambar 16–512 piksel (JPG, PNG, atau WebP).');
+    }
+    return 'data:' . $info['mime'] . ';base64,' . base64_encode($bin);
+}
+function avatarFallbackPath(int $uid): string {
+    return __DIR__ . '/private/avatars/owner-' . $uid . '.txt';
+}
+function readFallbackAvatar(int $uid): ?string {
+    $file = avatarFallbackPath($uid);
+    if (!is_file($file)) return null;
+    $raw = @file_get_contents($file, false, null, 0, 52001);
+    return is_string($raw) && str_starts_with($raw, 'data:image/') ? $raw : null;
+}
+function writeFallbackAvatar(int $uid, ?string $avatar): void {
+    $dir = __DIR__ . '/private/avatars';
+    $file = avatarFallbackPath($uid);
+    if ($avatar === null) { if (is_file($file)) @unlink($file); return; }
+    if (!is_dir($dir) && !@mkdir($dir, 0750, true) && !is_dir($dir)) fail('Gagal menyimpan foto profil.', 500);
+    if (@file_put_contents($file, $avatar, LOCK_EX) === false) fail('Gagal menyimpan foto profil.', 500);
+}
 function profile(array $u): array {
     unset($u['password_hash']);
+    $hasCol = array_key_exists('avatar_data', $u);
+    $val = $hasCol && is_string($u['avatar_data']) && $u['avatar_data'] !== '' ? $u['avatar_data'] : null;
+    $u['avatar_data'] = $val ?? (!$hasCol && isset($u['id']) ? readFallbackAvatar((int)$u['id']) : null);
     $u['id_umkm'] = 'UMKM'.str_pad((string)$u['id'],3,'0',STR_PAD_LEFT);
     return $u;
 }
@@ -53,6 +96,10 @@ function user(): array {
     if (empty($_SESSION['uid'])) fail('Silakan masuk terlebih dahulu.',401);
     $q=db()->prepare('SELECT * FROM users WHERE id=?'); $q->execute([$_SESSION['uid']]); $u=$q->fetch();
     if (!$u) { unset($_SESSION['uid'], $_SESSION['member_id']); fail('Sesi berakhir. Silakan masuk kembali.',401); }
+    if (!array_key_exists('avatar_data', $u)) {
+        ensureAvatarColumn();
+        $q2=db()->prepare('SELECT * FROM users WHERE id=?'); $q2->execute([$_SESSION['uid']]); $u=$q2->fetch() ?: $u;
+    }
     return profile($u);
 }
 function rows(int $uid): array {
@@ -84,22 +131,25 @@ try {
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     if ($method === 'POST') {
         if (!hash_equals($_SESSION['csrf'], $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '')) fail('Sesi formulir berubah. Muat ulang halaman dan coba lagi.',403);
-        if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0)>16000) fail('Data terlalu besar.',413);
-        $content = file_get_contents('php://input', false, null, 0, 16001);
+        $maxBytes = $action === 'profile_avatar' ? 65536 : 16000;
+        if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0) > $maxBytes) fail('Data terlalu besar.',413);
+        $content = file_get_contents('php://input', false, null, 0, $maxBytes + 1);
         if ($content === false) fail('Format permintaan tidak valid.');
-        if (strlen($content)>16000) fail('Data terlalu besar.',413);
+        if (strlen($content) > $maxBytes) fail('Data terlalu besar.',413);
         $b=json_decode($content,true);
         if (!is_array($b)) fail('Format permintaan tidak valid.');
     } else {
-        if ($method !== 'GET' || !in_array($action,['session','dashboard','export','team_catalog','team_state','team_admin_state','assessment_history'],true)) fail('Metode tidak diizinkan.',405);
+        if ($method !== 'GET' || !in_array($action,['session','dashboard','export','team_catalog','team_state','team_admin_state','team_admin_export','assessment_history','sus_config','sus_summary','sus_export'],true)) fail('Metode tidak diizinkan.',405);
         $b=[];
     }
     require_once __DIR__ . '/team-api.php';
     require_once __DIR__ . '/private/email-verification.php';
+    require_once __DIR__ . '/private/email-templates.php';
+    require_once __DIR__ . '/private/sus.php';
     $isAdmin = (bool)teamAdmin();
     if ($isAdmin && !in_array($action, [
-        'session', 'login', 'logout', 'team_state',
-        'team_admin_state', 'team_admin_grant', 'team_admin_remove', 'team_admin_revoke',
+        'session', 'login', 'logout', 'team_state', 'password_reset_send_code', 'password_reset_confirm', 'sus_config', 'sus_config_save', 'sus_summary', 'sus_export',
+        'team_admin_state', 'team_admin_export', 'team_admin_reminder_broadcast', 'team_admin_reminder_schedule', 'team_admin_grant', 'team_admin_remove', 'team_admin_revoke',
     ], true)) {
         fail('Gunakan akun pemilik untuk membuka ruang usaha.',403);
     }
@@ -109,7 +159,14 @@ try {
     if ($action==='session') {
         reply(['success'=>true,'csrf'=>$_SESSION['csrf'],'configured'=>(bool)$cfg,'user'=>empty($_SESSION['uid'])?null:user(),'is_admin'=>$isAdmin]);
     }
+    if ($action==='sus_config') reply(['success'=>true,'config'=>susLoadConfig()]);
+    if ($action==='sus_config_save') { if (!$isAdmin) fail('Hanya admin yang dapat mengubah isi kuesioner SUS.',403); susSaveConfig($b); }
+    if ($action==='sus_submit') { if ($isAdmin) fail('Akun admin mengelola kuesioner, bukan mengisi sebagai responden.',403); susSubmit($b); }
+    if ($action==='sus_summary') { if (!$isAdmin && empty($_SESSION['uid'])) fail('Masuk terlebih dahulu untuk melihat ringkasan SUS.',403); susSummary(); }
+    if ($action==='sus_export') { if (!$isAdmin && empty($_SESSION['uid'])) fail('Masuk terlebih dahulu untuk mengunduh CSV SUS.',403); susExportCsv(); }
     if ($action==='registration_send_code') sendRegistrationCode($b);
+    if ($action==='password_reset_send_code') sendPasswordResetCode($b);
+    if ($action==='password_reset_confirm') confirmPasswordReset($b);
     if ($action==='register') {
         $ipKey=hash('sha256','register:'.($_SERVER['REMOTE_ADDR']??'local'));throttle($ipKey,8);hit($ipKey);
         $name=textField($b,'owner_name',80);$business=textField($b,'business_name',100);$city=textField($b,'city',80);$sector=textField($b,'sector',60);
@@ -126,7 +183,12 @@ try {
         unset($_SESSION['member_id']);
         unset($_SESSION['registration_verification']);
         $_SESSION['uid']=(int)db()->lastInsertId();session_regenerate_id(true);
-        reply(['success'=>true,'user'=>user()],201);
+        $newOwner = user();
+        try {
+            [$welcomeSubj, $welcomeHtml] = emailHtmlWelcomeOwner($newOwner);
+            sendHtmlEmailNotification($newOwner['email'], $welcomeSubj, $welcomeHtml);
+        } catch (Throwable) {}
+        reply(['success'=>true,'user'=>$newOwner],201);
     }
     if ($action==='login') {
         $email=strtolower(textField($b,'email',190));$password=$b['password']??'';
@@ -165,14 +227,33 @@ try {
         reply(['success'=>true,'member'=>$member,'assessments'=>rows($uid)]);
     }
     if ($action==='assessment_ai') hermesQuestion($b,$u,$member,$cfg);
-    if ($action==='dashboard') reply(['success'=>true,'user'=>$u,'assessments'=>rows($uid)]);
+    if ($action==='dashboard') {
+        $counts = ['pending_members'=>0, 'new_reports'=>0];
+        try {
+            $qm = db()->prepare("SELECT COUNT(*) FROM team_members WHERE owner_id=? AND status='pending'");
+            $qm->execute([$uid]);
+            $qr = db()->prepare("SELECT COUNT(*) FROM team_reports WHERE owner_id=? AND status='new'");
+            $qr->execute([$uid]);
+            $counts = ['pending_members'=>(int)$qm->fetchColumn(), 'new_reports'=>(int)$qr->fetchColumn()];
+        } catch (Throwable) {}
+        reply(['success'=>true,'user'=>$u,'assessments'=>rows($uid),'team_counts'=>$counts]);
+    }
     if ($action==='profile') {
         $name=textField($b,'owner_name',80);$business=textField($b,'business_name',100);$city=textField($b,'city',80);$sector=textField($b,'sector',60);
         if (!in_array($sector,SECTORS,true)) fail('Pilih sektor usaha yang tersedia.');
         $employees=$b['employees']??null;if(!is_int($employees)||$employees<0||$employees>9999) fail('Jumlah pekerja harus 0–9999.');
-        saveWithHostedReminder($uid, static function () use ($name,$business,$sector,$city,$employees,$uid): void {
-            db()->prepare('UPDATE users SET owner_name=?,business_name=?,sector=?,city=?,employees=? WHERE id=?')->execute([$name,$business,$sector,$city,$employees,$uid]);
-        });
+        db()->prepare('UPDATE users SET owner_name=?,business_name=?,sector=?,city=?,employees=? WHERE id=?')->execute([$name,$business,$sector,$city,$employees,$uid]);
+        reply(['success'=>true,'user'=>user()]);
+    }
+    if ($action==='profile_avatar') {
+        ensureAvatarColumn();
+        $avatar = validateAvatarData($b['avatar_data'] ?? null);
+        try {
+            db()->prepare('UPDATE users SET avatar_data=? WHERE id=?')->execute([$avatar, $uid]);
+            writeFallbackAvatar($uid, null);
+        } catch (PDOException) {
+            writeFallbackAvatar($uid, $avatar);
+        }
         reply(['success'=>true,'user'=>user()]);
     }
     if ($action==='assess') {
@@ -210,7 +291,18 @@ try {
             if ($e->getCode() === '23000') assessmentRetry($uid,$id,$memberId,$answers);
             throw $e;
         }
-        reply(['success'=>true,'id'=>(int)db()->lastInsertId()],201);
+        $assessmentId = (int)db()->lastInsertId();
+        $emailSent = false;
+        try {
+            $qo = db()->prepare('SELECT id,owner_name,email,business_name,sector FROM users WHERE id=?');
+            $qo->execute([$uid]);
+            $ownerRow = $qo->fetch();
+            if ($ownerRow && !empty($ownerRow['email'])) {
+                [$repSubj, $repHtml] = emailHtmlAssessmentReport($ownerRow, $result, $answers, $assessmentId, $member['name'] ?? null);
+                $emailSent = sendHtmlEmailNotification($ownerRow['email'], $repSubj, $repHtml);
+            }
+        } catch (Throwable) {}
+        reply(['success'=>true,'id'=>$assessmentId,'email_sent'=>$emailSent],201);
     }
     if($action==='export') {
         header('Content-Type: text/csv; charset=utf-8');header('Content-Disposition: attachment; filename="riwayat-nadiumkm.csv"');

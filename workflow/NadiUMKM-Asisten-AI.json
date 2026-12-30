@@ -1,0 +1,71 @@
+{
+  "name": "NadiUMKM — Asisten AI Hermes (Revisi)",
+  "nodes": [
+    {
+      "id": "7ba59548-4ddc-4f90-a895-ffb5db08451e",
+      "name": "Terima pertanyaan",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "4a07de8f-128f-4b87-9bc8-16e307d3aae2",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "nadiumkm-ai",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "b5d2acd3-0e93-4c17-a865-a422ebca73d2",
+      "name": "Siapkan pertanyaan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 300],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const message = $input.first().json.body?.message;\nif (typeof message !== 'string' || !message.trim() || Array.from(message.trim()).length > 1000) {\n  throw new Error('Pertanyaan harus berisi 1–1.000 karakter.');\n}\nreturn [{ json: { message: message.trim() } }];"
+      }
+    },
+    {
+      "id": "30f10077-ecea-4fc0-ae3e-1fcdac20fd42",
+      "name": "Tanya Hermes lewat Ollama",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 300],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { model: 'hermes3:3b', stream: false, messages: [{ role: 'system', content: \"Anda adalah asisten NadiUMKM. Bantu pengguna memahami aplikasi dan mencari langkah praktis untuk usaha kecil. Jawab pesan terakhir secara langsung dalam bahasa Indonesia. Balas sapaan dengan singkat. Jika ditanya fungsi Anda, sebutkan bantuan yang bisa Anda berikan. Jika pertanyaan kurang jelas, tanyakan satu detail. Gunakan konteks aplikasi yang diberikan. Jika tidak tahu suatu fitur, katakan belum tahu. Tulis maksimal 80 kata.\" }, { role: 'user', content: $json.message }], options: { temperature: 0.15, num_predict: 224, num_ctx: 2048 } } }}",
+        "options": { "timeout": 25000 }
+      }
+    },
+    {
+      "id": "e7ecd252-d2a6-42db-9241-59c343f36fd3",
+      "name": "Kirim jawaban ke website",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [960, 300],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { reply: $json.message?.content ?? '', truncated: $json.done_reason === 'length' } }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Terima pertanyaan": {
+      "main": [[{ "node": "Siapkan pertanyaan", "type": "main", "index": 0 }]]
+    },
+    "Siapkan pertanyaan": {
+      "main": [[{ "node": "Tanya Hermes lewat Ollama", "type": "main", "index": 0 }]]
+    },
+    "Tanya Hermes lewat Ollama": {
+      "main": [[{ "node": "Kirim jawaban ke website", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" }
+}

@@ -1,0 +1,116 @@
+{
+  "name": "NadiUMKM - Verifikasi Email Pendaftaran",
+  "nodes": [
+    {
+      "id": "80bcc5a2-c2be-4146-8532-1e58a618b629",
+      "name": "Terima permintaan verifikasi",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        260
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "nadiumkm-verifikasi-email",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "6b37d442-1c66-4d9f-8007-d905daf01914"
+    },
+    {
+      "id": "046d94df-cd50-4f85-ba8c-5f4dca99d07e",
+      "name": "Siapkan email verifikasi",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        260
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const body = $input.first().json.body ?? {};\nconst email = body.email;\nconst code = body.code;\nif (typeof email !== 'string' || email.length > 190 || !/^[^\\s@,;<>]+@[^\\s@,;<>]+\\.[^\\s@,;<>]+$/.test(email) ||\n    typeof code !== 'string' || !/^[0-9]{6}$/.test(code)) {\n  throw new Error('Alamat tujuan atau kode verifikasi tidak valid.');\n}\nreturn [{\n  json: {\n    to: email,\n    subject: 'Kode verifikasi pendaftaran NadiUMKM',\n    message: ['Gunakan kode ini untuk melanjutkan pendaftaran NadiUMKM:', code, 'Kode berlaku 10 menit. Jika kamu tidak meminta kode ini, abaikan email ini.', 'NadiUMKM'].join('\\n\\n'),\n  },\n}];"
+      }
+    },
+    {
+      "id": "d4eb3846-a8c5-4001-851d-cd7d0e16051f",
+      "name": "Kirim lewat Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        480,
+        260
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.message }}",
+        "options": {
+          "appendAttribution": false
+        }
+      }
+    },
+    {
+      "id": "ef80b93a-7840-400c-9f47-fdad2e4be0f2",
+      "name": "Konfirmasi pengiriman",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        720,
+        260
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { sent: typeof $json.id === 'string' && $json.id.length > 0 } }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Terima permintaan verifikasi": {
+      "main": [
+        [
+          {
+            "node": "Siapkan email verifikasi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Siapkan email verifikasi": {
+      "main": [
+        [
+          {
+            "node": "Kirim lewat Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kirim lewat Gmail": {
+      "main": [
+        [
+          {
+            "node": "Konfirmasi pengiriman",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  }
+}
